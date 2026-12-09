@@ -126,6 +126,20 @@ th{padding:4px 5px}
 td:nth-child(n+3),th:nth-child(n+3){border-left:1px solid var(--rule)}
 td.hw{font:600 22px/1 'Caveat',cursive;color:var(--pencil)}
 td em{font-style:normal;color:var(--red);font-size:13px}
+td em.g{color:inherit;opacity:.6}
+td .ok{opacity:.45}
+tr.meter td{border:0;padding:2px 5px 6px;font:600 13px 'Barlow',sans-serif;color:inherit;opacity:.8}
+tr.meter .tk{display:block;height:6px;border-radius:3px;background:var(--rule)}
+tr.meter i{display:block;height:6px;border-radius:3px;background:var(--pencil)}
+tr.meter i.hot{background:var(--red)}
+tr.meter td:nth-child(n+2){border-left:1px solid var(--rule)}
+tfoot td:nth-child(n+2){text-align:right;border-left:1px solid var(--rule)}
+tr.pw td{font:600 13px 'Barlow',sans-serif;color:inherit;border:0;opacity:.85}
+.lim{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;font-size:15px}
+.lim select{min-height:44px;font:600 16px 'Barlow',sans-serif;padding:0 8px;border-radius:8px;border:1.5px solid currentColor;background:var(--paper);color:var(--pink)}
+.pban{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--brass);color:#2b1d02;font-weight:600;font-size:15px}
+.res .pend{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--brass);color:#2b1d02}
+.res .pend b{display:block;font:700 24px/1.1 'Barlow Condensed',sans-serif}
 tfoot td{border-top:2px solid currentColor;border-bottom:0;font:600 24px/1.2 'Caveat',cursive;color:var(--pencil)}
 tfoot td:first-child{font:700 15px 'Barlow Condensed',sans-serif;color:inherit}
 .empty{text-align:left;opacity:.7;padding:10px 6px}
@@ -181,10 +195,12 @@ details li{margin-bottom:6px}
   </section>
   <aside class="pad">
     <h2>Skatblock</h2>
+    <div class="lim"><label for="limit">Partie endet bei</label><select id="limit"><option value="300">300 Minuspunkten</option><option value="500">500 Minuspunkten</option><option value="1000">1000 Minuspunkten</option><option value="0">nie (offene Liste)</option></select></div>
+    <div id="pban"></div>
     <div class="lst">
       <table><thead><tr><th>Nr</th><th>Spiel</th><th>Du</th><th>Gerda</th><th>Otto</th></tr></thead><tbody id="lb"></tbody><tfoot id="lf"></tfoot></table>
     </div>
-    <p class="note">Einfache Liste: Gewonnenes Spiel zählt den Spielwert, verlorenes das Doppelte als Minus.</p>
+    <p class="note">Minusliste: Gewonnene Spiele bringen nichts, verlorene zählen den doppelten Spielwert als Minus. Wer die Grenze erreicht, verliert die Partie; wer dann die wenigsten Minuspunkte hat, gewinnt.</p>
     <button class="ghost" id="reset" data-a="reset">Liste löschen</button>
     <details>
       <summary>Kurzregeln</summary>
@@ -347,7 +363,22 @@ function nullPlay(L,isD,unseen){
 
 /* ---------- Spielablauf ---------- */
 let st=null,timer=0;
-const fresh=()=>({v:1,dealer:2,list:[],tot:[0,0,0]});
+const fresh=()=>({v:1,dealer:2,list:[],tot:[0,0,0],lt:'minus',limit:500,pw:[0,0,0],partie:null});
+const fmt=t=>t<0?'−'+(-t):String(t);
+const both=a=>a.length>1?a.slice(0,-1).map(p=>NAMES[p]).join(', ')+' und '+NAMES[a[a.length-1]]:NAMES[a[0]];
+function checkPartie(){
+  if(!st.limit||st.partie)return;
+  const lo=Math.min(...st.tot);if(lo>-st.limit)return;
+  const loser=st.tot.indexOf(lo),others=[0,1,2].filter(p=>p!==loser),hi=Math.max(...others.map(p=>st.tot[p]));
+  const winners=others.filter(p=>st.tot[p]===hi);winners.forEach(p=>st.pw[p]++);
+  st.partie={loser,winners};
+}
+function partieText(){
+  const {loser:l,winners:w}=st.partie,mp=(t,je)=>t?`mit ${je?'je ':''}${-t} Minuspunkten`:'ohne Minuspunkte';
+  const lose=`${NAMES[l]} ${vb(l,'hast','hat')} ${-st.tot[l]} Minuspunkte und ${vb(l,'verlierst','verliert')} die Partie.`;
+  const win=w.length>1?`${both(w)} gewinnen gemeinsam ${mp(st.tot[w[0]],1)}.`:`${NAMES[w[0]]} ${vb(w[0],'gewinnst','gewinnt')} ${mp(st.tot[w[0]])}.`;
+  return [win,lose];
+}
 const posOf=p=>POS[(p-st.dealer+2)%3];
 function deal(){
   const d=deck();for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
@@ -417,9 +448,10 @@ function finish(){
     aug=a===2&&dT<10?`Ein Stich ging an die Gegenspieler, Alleinspieler hatte ${tk}.`:`Augen: Alleinspieler ${dP}, Gegenspieler ${120-dP}${sw&&a<2?(dT?' (schwarz gespielt)':' (schwarz verloren)'):''}`;
   }
   if(val<st.bidVal){win=false;val=g.t==='n'?st.bidVal:BASE[g.t]*Math.ceil(st.bidVal/BASE[g.t]);calc+=`. Überreizt, gereizt war ${st.bidVal}: zählt ${val}`}
-  const score=win?val:-2*val;
+  const score=win?0:-2*val;
   st.tot[d]+=score;
   st.list.push({n:st.list.length+1,p:d,g:gName(g),go:g,val,win,tot:st.tot[d]});
+  checkPartie();
   st.res={win,calc,aug,score,title:d===0?(win?'Gewonnen!':'Verloren.'):`${NAMES[d]} ${win?'gewinnt':'verliert'}.`};
   st.phase='end';
 }
@@ -438,7 +470,8 @@ function act(a){
   else if(a.startsWith('ann:')&&st.phase==='hand')st.ann=+a.slice(4);
   else if(a.startsWith('deck:')){setDeck(a.slice(5));try{localStorage.setItem('skat-blatt',deckId)}catch(e){}}
   else if(a==='snd'){soundOn=!soundOn;try{localStorage.setItem('skat-ton',soundOn?'an':'aus')}catch(e){}if(soundOn)sfx('card')}
-  else if(a==='reset'){if(st.confirm){st.list=[];st.tot=[0,0,0];st.confirm=false}else st.confirm=true}
+  else if(a==='reset'){if(st.confirm){st.list=[];st.tot=[0,0,0];st.pw=[0,0,0];st.partie=null;st.confirm=false}else st.confirm=true}
+  else if(a==='newpartie'&&st.phase==='end'&&st.partie){st.list=[];st.tot=[0,0,0];st.partie=null;st.dealer=(st.dealer+1)%3;deal()}
   render();
 }
 function handCard(c){
@@ -522,7 +555,8 @@ function ctrHTML(){
     if(st.showLast)body+=`<span class="lbl">Letzter Stich ging an ${NAMES[winner(st.last,st.game)]}</span>`;
   }else if(ph==='end'){
     const r=st.res;
-    body=`<div class="res"><h3>${r.title}</h3><p>${gName(st.game)}, gereizt ${st.bidVal}</p><p>${r.aug}</p><p class="calc">${r.calc}</p><p class="score ${r.win?'w':'l'}">${r.score>0?'+':'−'}${Math.abs(r.score)} für ${d===0?'dich':NAMES[d]}</p><div class="skat"><span class="lbl">Skat</span>${st.skat.map(c=>card(c,'div','sm')).join('')}</div></div>`;
+    const pe=st.partie?partieText():null;
+    body=`<div class="res">${pe?`<div class="pend"><b>Partie beendet</b>${pe[0]} ${pe[1]}</div>`:''}<h3>${r.title}</h3><p>${gName(st.game)}, gereizt ${st.bidVal}</p><p>${r.aug}</p><p class="calc">${r.calc}</p><p class="score ${r.win?'w':'l'}">${r.score?`${fmt(r.score)} für ${d===0?'dich':NAMES[d]}`:`Kein Minus für ${d===0?'dich':NAMES[d]}`}</p><div class="skat"><span class="lbl">Skat</span>${st.skat.map(c=>card(c,'div','sm')).join('')}</div></div>`;
   }else if(ph==='druecken'){
     body=`<div class="skat">${[0,1].map(i=>st.sel[i]?card(st.sel[i]):'<span class="slot"></span>').join('')}</div><span class="lbl">In den Skat</span>`;
   }else body=`<div class="skat">${st.skat.map(()=>'<div class="card bk"></div>').join('')}</div><span class="lbl">Skat</span>`;
@@ -556,7 +590,7 @@ function barHTML(){
     if(st.trick.length===3){const w=winner(st.trick,st.game);return msg(`${NAMES[w]} ${vb(w,'bekommst','bekommt')} den Stich.`)}
     return msg(st.turn===0?(st.trick.length?'Du bist dran. Bedienen, wenn du kannst.':'Du spielst aus.'):`${NAMES[st.turn]} ist dran.`);
   }
-  return btn('next','Nächstes Spiel');
+  return st.partie?btn('newpartie','Neue Partie'):btn('next','Nächstes Spiel');
 }
 let shownRows=-1;
 function render(){
@@ -568,8 +602,12 @@ function render(){
     const ok=st.phase==='druecken'||(myTurn&&L.includes(c));
     return card(c,'button',`${st.sel.includes(c)?'sel':''}${myTurn&&!ok?' dim':''}`,`type="button"${ok?'':' disabled'}`)}).join('');
   fitHand();
-  $('lb').innerHTML=st.list.length?st.list.map(r=>`<tr><td>${r.n}</td><td>${r.go?gName(r.go):r.g} ${r.val}${r.win?'':' <em>verl.</em>'}</td>${[0,1,2].map(p=>`<td class="hw">${p===r.p?r.tot:''}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="5" class="empty">Noch keine Spiele gezählt.</td></tr>';
-  $('lf').innerHTML=`<tr><td colspan="2">Summe</td>${st.tot.map(t=>`<td>${t}</td>`).join('')}</tr>`;
+  $('lb').innerHTML=st.list.length?st.list.map(r=>`<tr><td>${r.n}</td><td>${r.go?gName(r.go):r.g} ${r.val}${r.win?' <em class="g">gew.</em>':''}</td>${[0,1,2].map(p=>`<td class="hw">${p!==r.p?'':r.win?'<span class="ok">–</span>':fmt(r.tot)}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="5" class="empty">Noch keine Spiele gezählt.</td></tr>';
+  $('lf').innerHTML=`<tr><td colspan="2">Summe</td>${st.tot.map(t=>`<td>${fmt(t)}</td>`).join('')}</tr>`
+    +(st.limit?`<tr class="meter"><td colspan="2">bis ${fmt(-st.limit)}</td>${st.tot.map(t=>{const f=Math.min(100,-t/st.limit*100);return `<td><span class="tk"><i class="${f>=80?'hot':''}" style="width:${Math.max(f,2).toFixed(1)}%"></i></span></td>`}).join('')}</tr>`:'')
+    +(st.pw.some(x=>x)?`<tr class="pw"><td colspan="2">Partien gewonnen</td>${st.pw.map(x=>`<td>${x}</td>`).join('')}</tr>`:'');
+  $('limit').value=String(st.limit);
+  if(st.partie){const t=partieText();$('pban').innerHTML=`<p class="pban">Partie beendet. ${t[0]} ${t[1]}</p>`}else $('pban').innerHTML='';
   if(st.list.length!==shownRows){
     const lst=document.querySelector('.lst'),calm=shownRows<0||matchMedia('(prefers-reduced-motion: reduce)').matches;
     shownRows=st.list.length;lst.scrollTo({top:lst.scrollHeight,behavior:calm?'auto':'smooth'});
@@ -592,6 +630,7 @@ function fitHand(){
   el.style.setProperty('--ov',(step-cw)+'px');
 }
 const roHand=new ResizeObserver(fitHand);roHand.observe($('hand'));
+$('limit').addEventListener('change',e=>{st.limit=+e.target.value;render()});
 document.addEventListener('click',e=>{
   const x=audio();if(x&&x.state==='suspended')x.resume().catch(()=>{});
   const b=e.target.closest('[data-a]');if(b&&!b.disabled){act(b.dataset.a);return}
@@ -600,7 +639,9 @@ document.addEventListener('click',e=>{
 function start(data){
   let s=data&&data.v===1&&data.phase?data:null;
   if(!s){try{const j=JSON.parse(localStorage.getItem('skatrunde')||'null');if(j&&j.v===1&&j.phase)s=j}catch(e){}}
-  st=s||fresh();if(!st.phase)deal();
+  st=s||fresh();
+  if(st.lt!=='minus'){const t=[0,0,0];for(const r of st.list){if(!r.win)t[r.p]-=2*r.val;r.tot=t[r.p]}Object.assign(st,{lt:'minus',tot:t,limit:500,pw:[0,0,0],partie:null})}
+  if(!st.phase)deal();
   render();
 }
 window.claude?.hot?.snapshot?.(()=>st);
