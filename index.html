@@ -369,13 +369,14 @@ const both=a=>a.length>1?a.slice(0,-1).map(p=>NAMES[p]).join(', ')+' und '+NAMES
 const dat=a=>a.map(p=>p===0?'dich':NAMES[p]).join(' und ');
 function checkPartie(){
   if(!st.limit||st.partie)return;
-  const losers=[0,1,2].filter(p=>st.tot[p]<=-st.limit);if(!losers.length)return;
+  let losers=[0,1,2].filter(p=>st.tot[p]<=-st.limit);if(!losers.length)return;
+  if(losers.length===3){const top=Math.max(...st.tot);losers=losers.filter(p=>st.tot[p]<top)}
   const others=[0,1,2].filter(p=>!losers.includes(p)),hi=Math.max(...others.map(p=>st.tot[p]));
   const winners=others.filter(p=>st.tot[p]===hi);winners.forEach(p=>st.pw[p]++);
   st.partie={losers,winners};
 }
 function partieText(){
-  const {winners:w}=st.partie,ls=st.partie.losers||[st.partie.loser],mp=(t,je)=>t?`mit ${je?'je ':''}${-t} Minuspunkten`:'ohne Minuspunkte';
+  const {winners:w}=st.partie,ls=st.partie.losers,mp=(t,je)=>t?`mit ${je?'je ':''}${-t} Minuspunkten`:'ohne Minuspunkte';
   const lose=ls.length>1?`${both(ls)} haben die Grenze erreicht (${ls.map(p=>fmt(st.tot[p])).join(' und ')}) und verlieren die Partie.`
     :`${NAMES[ls[0]]} ${vb(ls[0],'hast','hat')} ${-st.tot[ls[0]]} Minuspunkte und ${vb(ls[0],'verlierst','verliert')} die Partie.`;
   const win=w.length>1?`${both(w)} gewinnen gemeinsam ${mp(st.tot[w[0]],1)}.`:`${NAMES[w[0]]} ${vb(w[0],'gewinnst','gewinnt')} ${mp(st.tot[w[0]])}.`;
@@ -559,7 +560,7 @@ function ctrHTML(){
   }else if(ph==='end'){
     const r=st.res;
     const pe=st.partie?partieText():null;
-    body=`<div class="res">${pe?`<div class="pend"><b>Partie beendet</b>${pe[0]} ${pe[1]}</div>`:''}<h3>${r.title}</h3><p>${gName(st.game)}, gereizt ${st.bidVal}</p><p>${r.aug}</p><p class="calc">${r.calc}</p><p class="score l">${r.pay?`${r.pay.length>1?'Je ':''}${fmt(r.score)} für ${dat(r.pay)}`:`${fmt(r.score)} für ${dat([d])}`}</p><div class="skat"><span class="lbl">Skat</span>${st.skat.map(c=>card(c,'div','sm')).join('')}</div></div>`;
+    body=`<div class="res">${pe?`<div class="pend"><b>Partie beendet</b>${pe[0]} ${pe[1]}</div>`:''}<h3>${r.title}</h3><p>${gName(st.game)}, gereizt ${st.bidVal}</p><p>${r.aug}</p><p class="calc">${r.calc}</p><p class="score ${r.pay&&!r.pay.includes(0)?'w':'l'}">${r.pay?`${r.pay.length>1?'Je ':''}${fmt(r.score)} für ${dat(r.pay)}`:`${fmt(r.score)} für ${dat([d])}`}</p><div class="skat"><span class="lbl">Skat</span>${st.skat.map(c=>card(c,'div','sm')).join('')}</div></div>`;
   }else if(ph==='druecken'){
     body=`<div class="skat">${[0,1].map(i=>st.sel[i]?card(st.sel[i]):'<span class="slot"></span>').join('')}</div><span class="lbl">In den Skat</span>`;
   }else body=`<div class="skat">${st.skat.map(()=>'<div class="card bk"></div>').join('')}</div><span class="lbl">Skat</span>`;
@@ -633,7 +634,7 @@ function fitHand(){
   el.style.setProperty('--ov',(step-cw)+'px');
 }
 const roHand=new ResizeObserver(fitHand);roHand.observe($('hand'));
-$('limit').addEventListener('change',e=>{st.limit=+e.target.value;render()});
+$('limit').addEventListener('change',e=>{st.limit=+e.target.value;checkPartie();render()});
 document.addEventListener('click',e=>{
   const x=audio();if(x&&x.state==='suspended')x.resume().catch(()=>{});
   const b=e.target.closest('[data-a]');if(b&&!b.disabled){act(b.dataset.a);return}
@@ -646,8 +647,10 @@ function start(data){
   if(st.lt!=='bier'){
     const t=[0,0,0];
     for(const r of st.list){r.dl=[0,0,0];for(const p of r.win?[0,1,2].filter(q=>q!==r.p):[r.p]){r.dl[p]=-(r.win?r.val:2*r.val);t[p]+=r.dl[p]}r.T=t.slice()}
+    const ended=!!st.partie;
     Object.assign(st,{tot:t,limit:st.limit??500,pw:st.pw||[0,0,0],partie:null,lt:'bier'});
     if(st.phase==='end'&&st.res&&!st.res.pay&&st.list.length){const l=st.list[st.list.length-1];st.res.pay=l.win?[0,1,2].filter(p=>p!==l.p):[l.p];st.res.score=-(l.win?l.val:2*l.val)}
+    if(ended){st.list=[];st.tot=[0,0,0]}else checkPartie();
   }
   if(!st.phase)deal();
   render();
