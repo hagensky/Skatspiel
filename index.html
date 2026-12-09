@@ -200,7 +200,7 @@ details li{margin-bottom:6px}
     <div class="lst">
       <table><thead><tr><th>Nr</th><th>Spiel</th><th>Du</th><th>Gerda</th><th>Otto</th></tr></thead><tbody id="lb"></tbody><tfoot id="lf"></tfoot></table>
     </div>
-    <p class="note">Minusliste: Gewonnene Spiele bringen nichts, verlorene zählen den doppelten Spielwert als Minus. Wer die Grenze erreicht, verliert die Partie; wer dann die wenigsten Minuspunkte hat, gewinnt.</p>
+    <p class="note">Minusliste: Gewinnt der Alleinspieler, bekommen beide Gegenspieler den Spielwert als Minus. Verliert er, bekommt er selbst den doppelten Spielwert als Minus. Wer die Grenze erreicht, verliert die Partie; wer dann die wenigsten Minuspunkte hat, gewinnt.</p>
     <button class="ghost" id="reset" data-a="reset">Liste löschen</button>
     <details>
       <summary>Kurzregeln</summary>
@@ -363,19 +363,22 @@ function nullPlay(L,isD,unseen){
 
 /* ---------- Spielablauf ---------- */
 let st=null,timer=0;
-const fresh=()=>({v:1,dealer:2,list:[],tot:[0,0,0],lt:'minus',limit:500,pw:[0,0,0],partie:null});
+const fresh=()=>({v:1,dealer:2,list:[],tot:[0,0,0],lt:'bier',limit:500,pw:[0,0,0],partie:null});
 const fmt=t=>t<0?'−'+(-t):String(t);
 const both=a=>a.length>1?a.slice(0,-1).map(p=>NAMES[p]).join(', ')+' und '+NAMES[a[a.length-1]]:NAMES[a[0]];
+const dat=a=>a.map(p=>p===0?'dich':NAMES[p]).join(' und ');
 function checkPartie(){
   if(!st.limit||st.partie)return;
-  const lo=Math.min(...st.tot);if(lo>-st.limit)return;
-  const loser=st.tot.indexOf(lo),others=[0,1,2].filter(p=>p!==loser),hi=Math.max(...others.map(p=>st.tot[p]));
+  let losers=[0,1,2].filter(p=>st.tot[p]<=-st.limit);if(!losers.length)return;
+  if(losers.length===3){const top=Math.max(...st.tot);losers=losers.filter(p=>st.tot[p]<top)}
+  const others=[0,1,2].filter(p=>!losers.includes(p)),hi=Math.max(...others.map(p=>st.tot[p]));
   const winners=others.filter(p=>st.tot[p]===hi);winners.forEach(p=>st.pw[p]++);
-  st.partie={loser,winners};
+  st.partie={losers,winners};
 }
 function partieText(){
-  const {loser:l,winners:w}=st.partie,mp=(t,je)=>t?`mit ${je?'je ':''}${-t} Minuspunkten`:'ohne Minuspunkte';
-  const lose=`${NAMES[l]} ${vb(l,'hast','hat')} ${-st.tot[l]} Minuspunkte und ${vb(l,'verlierst','verliert')} die Partie.`;
+  const {winners:w}=st.partie,ls=st.partie.losers,mp=(t,je)=>t?`mit ${je?'je ':''}${-t} Minuspunkten`:'ohne Minuspunkte';
+  const lose=ls.length>1?`${both(ls)} haben die Grenze erreicht (${ls.map(p=>fmt(st.tot[p])).join(' und ')}) und verlieren die Partie.`
+    :`${NAMES[ls[0]]} ${vb(ls[0],'hast','hat')} ${-st.tot[ls[0]]} Minuspunkte und ${vb(ls[0],'verlierst','verliert')} die Partie.`;
   const win=w.length>1?`${both(w)} gewinnen gemeinsam ${mp(st.tot[w[0]],1)}.`:`${NAMES[w[0]]} ${vb(w[0],'gewinnst','gewinnt')} ${mp(st.tot[w[0]])}.`;
   return [win,lose];
 }
@@ -448,11 +451,12 @@ function finish(){
     aug=a===2&&dT<10?`Ein Stich ging an die Gegenspieler, Alleinspieler hatte ${tk}.`:`Augen: Alleinspieler ${dP}, Gegenspieler ${120-dP}${sw&&a<2?(dT?' (schwarz gespielt)':' (schwarz verloren)'):''}`;
   }
   if(val<st.bidVal){win=false;val=g.t==='n'?st.bidVal:BASE[g.t]*Math.ceil(st.bidVal/BASE[g.t]);calc+=`. Überreizt, gereizt war ${st.bidVal}: zählt ${val}`}
-  const score=win?0:-2*val;
-  st.tot[d]+=score;
-  st.list.push({n:st.list.length+1,p:d,g:gName(g),go:g,val,win,tot:st.tot[d]});
+  const pay=win?[0,1,2].filter(p=>p!==d):[d],amt=win?val:2*val,dl=[0,0,0];
+  for(const p of pay){dl[p]=-amt;st.tot[p]-=amt}
+  const score=-amt;
+  st.list.push({n:st.list.length+1,p:d,g:gName(g),go:g,val,win,dl,T:st.tot.slice()});
   checkPartie();
-  st.res={win,calc,aug,score,title:d===0?(win?'Gewonnen!':'Verloren.'):`${NAMES[d]} ${win?'gewinnt':'verliert'}.`};
+  st.res={win,calc,aug,score,pay,title:d===0?(win?'Gewonnen!':'Verloren.'):`${NAMES[d]} ${win?'gewinnt':'verliert'}.`};
   st.phase='end';
 }
 function act(a){
@@ -556,7 +560,7 @@ function ctrHTML(){
   }else if(ph==='end'){
     const r=st.res;
     const pe=st.partie?partieText():null;
-    body=`<div class="res">${pe?`<div class="pend"><b>Partie beendet</b>${pe[0]} ${pe[1]}</div>`:''}<h3>${r.title}</h3><p>${gName(st.game)}, gereizt ${st.bidVal}</p><p>${r.aug}</p><p class="calc">${r.calc}</p><p class="score ${r.win?'w':'l'}">${r.score?`${fmt(r.score)} für ${d===0?'dich':NAMES[d]}`:`Kein Minus für ${d===0?'dich':NAMES[d]}`}</p><div class="skat"><span class="lbl">Skat</span>${st.skat.map(c=>card(c,'div','sm')).join('')}</div></div>`;
+    body=`<div class="res">${pe?`<div class="pend"><b>Partie beendet</b>${pe[0]} ${pe[1]}</div>`:''}<h3>${r.title}</h3><p>${gName(st.game)}, gereizt ${st.bidVal}</p><p>${r.aug}</p><p class="calc">${r.calc}</p><p class="score ${r.pay&&!r.pay.includes(0)?'w':'l'}">${r.pay?`${r.pay.length>1?'Je ':''}${fmt(r.score)} für ${dat(r.pay)}`:`${fmt(r.score)} für ${dat([d])}`}</p><div class="skat"><span class="lbl">Skat</span>${st.skat.map(c=>card(c,'div','sm')).join('')}</div></div>`;
   }else if(ph==='druecken'){
     body=`<div class="skat">${[0,1].map(i=>st.sel[i]?card(st.sel[i]):'<span class="slot"></span>').join('')}</div><span class="lbl">In den Skat</span>`;
   }else body=`<div class="skat">${st.skat.map(()=>'<div class="card bk"></div>').join('')}</div><span class="lbl">Skat</span>`;
@@ -602,7 +606,7 @@ function render(){
     const ok=st.phase==='druecken'||(myTurn&&L.includes(c));
     return card(c,'button',`${st.sel.includes(c)?'sel':''}${myTurn&&!ok?' dim':''}`,`type="button"${ok?'':' disabled'}`)}).join('');
   fitHand();
-  $('lb').innerHTML=st.list.length?st.list.map(r=>`<tr><td>${r.n}</td><td>${r.go?gName(r.go):r.g} ${r.val}${r.win?' <em class="g">gew.</em>':''}</td>${[0,1,2].map(p=>`<td class="hw">${p!==r.p?'':r.win?'<span class="ok">–</span>':fmt(r.tot)}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="5" class="empty">Noch keine Spiele gezählt.</td></tr>';
+  $('lb').innerHTML=st.list.length?st.list.map(r=>`<tr><td>${r.n}</td><td>${r.go?gName(r.go):r.g} ${r.val}${r.win?' <em class="g">gew.</em>':''}</td>${[0,1,2].map(p=>`<td class="hw">${r.dl&&r.dl[p]?fmt(r.T[p]):p===r.p&&r.win?'<span class="ok">–</span>':''}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="5" class="empty">Noch keine Spiele gezählt.</td></tr>';
   $('lf').innerHTML=`<tr><td colspan="2">Summe</td>${st.tot.map(t=>`<td>${fmt(t)}</td>`).join('')}</tr>`
     +(st.limit?`<tr class="meter"><td colspan="2">bis ${fmt(-st.limit)}</td>${st.tot.map(t=>{const f=Math.min(100,-t/st.limit*100);return `<td><span class="tk"><i class="${f>=80?'hot':''}" style="width:${Math.max(f,2).toFixed(1)}%"></i></span></td>`}).join('')}</tr>`:'')
     +(st.pw.some(x=>x)?`<tr class="pw"><td colspan="2">Partien gewonnen</td>${st.pw.map(x=>`<td>${x}</td>`).join('')}</tr>`:'');
@@ -630,7 +634,7 @@ function fitHand(){
   el.style.setProperty('--ov',(step-cw)+'px');
 }
 const roHand=new ResizeObserver(fitHand);roHand.observe($('hand'));
-$('limit').addEventListener('change',e=>{st.limit=+e.target.value;render()});
+$('limit').addEventListener('change',e=>{st.limit=+e.target.value;checkPartie();render()});
 document.addEventListener('click',e=>{
   const x=audio();if(x&&x.state==='suspended')x.resume().catch(()=>{});
   const b=e.target.closest('[data-a]');if(b&&!b.disabled){act(b.dataset.a);return}
@@ -640,7 +644,14 @@ function start(data){
   let s=data&&data.v===1&&data.phase?data:null;
   if(!s){try{const j=JSON.parse(localStorage.getItem('skatrunde')||'null');if(j&&j.v===1&&j.phase)s=j}catch(e){}}
   st=s||fresh();
-  if(st.lt!=='minus'){const t=[0,0,0];for(const r of st.list){if(!r.win)t[r.p]-=2*r.val;r.tot=t[r.p]}Object.assign(st,{lt:'minus',tot:t,limit:500,pw:[0,0,0],partie:null})}
+  if(st.lt!=='bier'){
+    const t=[0,0,0];
+    for(const r of st.list){r.dl=[0,0,0];for(const p of r.win?[0,1,2].filter(q=>q!==r.p):[r.p]){r.dl[p]=-(r.win?r.val:2*r.val);t[p]+=r.dl[p]}r.T=t.slice()}
+    const ended=!!st.partie;
+    Object.assign(st,{tot:t,limit:st.limit??500,pw:st.pw||[0,0,0],partie:null,lt:'bier'});
+    if(st.phase==='end'&&st.res&&!st.res.pay&&st.list.length){const l=st.list[st.list.length-1];st.res.pay=l.win?[0,1,2].filter(p=>p!==l.p):[l.p];st.res.score=-(l.win?l.val:2*l.val)}
+    if(ended){st.list=[];st.tot=[0,0,0]}else checkPartie();
+  }
   if(!st.phase)deal();
   render();
 }
