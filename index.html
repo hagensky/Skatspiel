@@ -63,6 +63,10 @@ h1{margin:0;font:700 clamp(32px,4vw,44px)/1.05 'Barlow Condensed',sans-serif;let
 .s-s{--sc:#1d8538}
 .s-h{--sc:#d22c2c}
 .s-d{--sc:#e08600}
+.de .s-c{--sc:#6e4518}
+.de .s-s{--sc:#2c7f2c}
+.de .s-h{--sc:#cf2a2a}
+.de .s-d{--sc:#d48d00}
 .card .ix{position:absolute;left:5%;top:4%;width:26%;display:flex;flex-direction:column;align-items:center;gap:2px}
 .card .ix.b{left:auto;top:auto;right:5%;bottom:4%;rotate:180deg}
 .card svg{display:block;width:100%;height:auto;aspect-ratio:1}
@@ -132,7 +136,10 @@ details{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
 summary{cursor:pointer;font:700 19px 'Barlow Condensed',sans-serif;min-height:32px}
 details ul{margin:6px 0 0;padding-left:18px;font-size:14px}
 details li{margin-bottom:6px}
-.sndb{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:transparent;color:var(--ink);font:600 16px 'Barlow',sans-serif;cursor:pointer}
+.opts{margin-left:auto;align-self:center;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.deck{display:flex;align-items:center;gap:6px}
+.deck span{font-size:15px;font-weight:600}
+.sndb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:transparent;color:var(--ink);font:600 16px 'Barlow',sans-serif;cursor:pointer}
 .sndb svg{width:22px;height:22px;flex:none}
 .sndb[aria-pressed=false] .wv,.sndb[aria-pressed=true] .x{display:none}
 .ann{width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}
@@ -150,11 +157,18 @@ details li{margin-bottom:6px}
 <symbol id="d" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5 20 12 12 22.5 4 12z"/></symbol>
 <symbol id="s" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C9.2 6.4 3 9.4 3 14c0 2.8 2.1 4.8 4.6 4.8 1.5 0 2.7-.6 3.5-1.6-.3 2-1.2 3.4-2.7 4.4h7.2c-1.5-1-2.4-2.4-2.7-4.4.8 1 2 1.6 3.5 1.6 2.5 0 4.6-2 4.6-4.8C21 9.4 14.8 6.4 12 2z"/></symbol>
 <symbol id="c" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="6.6" r="4.4"/><circle cx="6.9" cy="13.4" r="4.4"/><circle cx="17.1" cy="13.4" r="4.4"/><circle cx="12" cy="12" r="2.6"/><path d="M10.7 12h2.6l.7 5.8c.4 1.9 1.4 3 2.8 3.8H7.2c1.4-.8 2.4-1.9 2.8-3.8z"/></g></symbol>
+<symbol id="gc" viewBox="0 0 24 24"><g fill="currentColor"><path d="M11.1 6.4 10.8 2h2.4l-.3 4.4z"/><path d="M5.4 11.4C5.4 8 8.4 5.8 12 5.8s6.6 2.2 6.6 5.6z"/><path d="M12 22.4c-3.4 0-5.7-3.1-5.7-6.7 0-1.2.2-2.2.6-3.1h10.2c.4.9.6 1.9.6 3.1 0 3.6-2.3 6.7-5.7 6.7z"/></g><g fill="#fff" opacity=".75"><circle cx="9" cy="9.3" r=".9"/><circle cx="12" cy="8.3" r=".9"/><circle cx="15" cy="9.3" r=".9"/></g></symbol>
+<symbol id="gs" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8C6.8 5.8 4.3 9.9 4.3 14c0 3.6 2.8 6.2 6.4 6.5v2.3h2.6v-2.3c3.6-.3 6.4-2.9 6.4-6.5 0-4.1-2.5-8.2-7.7-12.2z"/><path d="M12 5.5v14M12 10.5 8.6 8.2M12 10.5l3.4-2.3M12 14.5l-4-2.6M12 14.5l4-2.6" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".8"/></symbol>
+<symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22C5.3 16.6 2 12.8 2 8.8 2 5.7 4.3 3.2 7.2 3.2c2.1 0 3.8 1.1 4.8 2.9 1-1.8 2.7-2.9 4.8-2.9 2.9 0 5.2 2.5 5.2 5.6 0 4-3.3 7.8-10 13.2z"/><path d="M6.6 7.4c.5-1.2 1.6-1.9 2.6-1.9" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".7"/></symbol>
+<symbol id="gd" viewBox="0 0 24 24"><rect x="10.6" y="1.8" width="2.8" height="3.6" rx="1.2" fill="currentColor"/><circle cx="12" cy="13" r="8.6" fill="currentColor"/><path d="M3.8 11.2h16.4" stroke="#fff" stroke-width="1.3" opacity=".8"/><path d="M12 15.6v4.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.9" fill="#fff"/></symbol>
 </defs></svg>
 <header class="top">
   <h1>Skatrunde</h1>
   <p>Du spielst mit Gerda und Otto: reizen, Skat aufnehmen, drücken, ansagen und stechen.</p>
+  <div class="opts">
+  <div class="deck" role="group" aria-label="Kartenblatt"><span>Blatt</span><button class="seg" id="dk-fr" data-a="deck:fr">Französisch</button><button class="seg" id="dk-de" data-a="deck:de">Deutsch</button></div>
   <button class="sndb" id="snd" data-a="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="wv" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span>Ton an</span></button>
+  </div>
 </header>
 <main class="wrap">
   <section class="tbl" aria-label="Spieltisch">
@@ -175,14 +189,14 @@ details li{margin-bottom:6px}
     <details>
       <summary>Kurzregeln</summary>
       <ul>
-        <li>Augen: Ass 11, Zehn 10, König 4, Dame 3, Bube 2. Zusammen 120, der Alleinspieler braucht 61 (Skat zählt für ihn).</li>
-        <li>Trumpf: Kreuz-, Pik-, Herz-, Karo-Bube, dann Ass, 10, König, Dame, 9, 8, 7 der Trumpffarbe. Im Grand sind nur die Buben Trumpf.</li>
-        <li>Grundwerte: Karo 9, Herz 10, Pik 11, Kreuz 12, Grand 24. Null 23, Null Hand 35, Null ouvert 46, Null ouvert Hand 59.</li>
+        <li id="r1"></li>
+        <li id="r2"></li>
+        <li id="r3"></li>
         <li>Spielwert: Grundwert × (Spitzen + 1 für das Spiel, + Hand, + Schneider unter 31 Augen, + Schwarz ohne Stich).</li>
         <li>Reizen: Mittelhand sagt Vorhand, danach sagt Hinterhand dem Sieger. Werte 18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40, 44, 45, 46, 48, 50 …</li>
         <li>Überreizt: Liegt der Spielwert unter dem Gebot, ist das Spiel verloren.</li>
         <li>Ansagen: Nur im Handspiel kann der Alleinspieler Schneider (mindestens 90 Augen) oder Schwarz (alle Stiche) ansagen. Jede Ansage bringt eine Stufe mehr; wird sie nicht erreicht, ist das Spiel verloren und die angesagten Stufen zählen trotzdem.</li>
-        <li>Null: kein Trumpf, Reihenfolge A, K, D, B, 10, 9, 8, 7. Der Alleinspieler darf keinen Stich machen.</li>
+        <li id="r4"></li>
       </ul>
     </details>
   </aside>
@@ -190,10 +204,20 @@ details li{margin-bottom:6px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const SU=['c','s','h','d'],SN={c:'Kreuz',s:'Pik',h:'Herz',d:'Karo'};
+const SU=['c','s','h','d'];
+const DECKS={
+  fr:{SN:{c:'Kreuz',s:'Pik',h:'Herz',d:'Karo'},RL:{J:'B',Q:'D',K:'K',A:'A'},LONG:{J:'Bube',Q:'Dame',K:'König',A:'Ass'},PL:'Buben'},
+  de:{SN:{c:'Eichel',s:'Grün',h:'Rot',d:'Schellen'},RL:{J:'U',Q:'O',K:'K',A:'A'},LONG:{J:'Unter',Q:'Ober',K:'König',A:'Daus'},PL:'Unter'}};
+let deckId='fr',SN,RL,LONG,PL;
+try{if(localStorage.getItem('skat-blatt')==='de')deckId='de'}catch(e){}
+function setDeck(id){
+  deckId=id;const D=DECKS[id];SN=D.SN;PL=D.PL;
+  RL={'7':'7','8':'8','9':'9',T:'10',...D.RL};LONG={'7':'Sieben','8':'Acht','9':'Neun',T:'Zehn',...D.LONG};
+  document.documentElement.classList.toggle('de',id==='de');
+}
+setDeck(deckId);
+const sym=s=>deckId==='de'?'g'+s:s;
 const RK=['7','8','9','T','J','Q','K','A'];
-const RL={'7':'7','8':'8','9':'9',T:'10',J:'B',Q:'D',K:'K',A:'A'};
-const LONG={'7':'Sieben','8':'Acht','9':'Neun',T:'Zehn',J:'Bube',Q:'Dame',K:'König',A:'Ass'};
 const PTS={A:11,T:10,K:4,Q:3,J:2};
 const NORM=['7','8','9','Q','K','T','A'],NULLO=['7','8','9','T','J','Q','K','A'];
 const BASE={d:9,h:10,s:11,c:12,g:24};
@@ -395,7 +419,7 @@ function finish(){
   if(val<st.bidVal){win=false;val=g.t==='n'?st.bidVal:BASE[g.t]*Math.ceil(st.bidVal/BASE[g.t]);calc+=`. Überreizt, gereizt war ${st.bidVal}: zählt ${val}`}
   const score=win?val:-2*val;
   st.tot[d]+=score;
-  st.list.push({n:st.list.length+1,p:d,g:gName(g),val,win,tot:st.tot[d]});
+  st.list.push({n:st.list.length+1,p:d,g:gName(g),go:g,val,win,tot:st.tot[d]});
   st.res={win,calc,aug,score,title:d===0?(win?'Gewonnen!':'Verloren.'):`${NAMES[d]} ${win?'gewinnt':'verliert'}.`};
   st.phase='end';
 }
@@ -412,6 +436,7 @@ function act(a){
   else if((a==='next'&&st.phase==='end')||(a==='redeal'&&st.phase==='passed')){st.dealer=(st.dealer+1)%3;deal()}
   else if(a==='last')st.showLast=!st.showLast;
   else if(a.startsWith('ann:')&&st.phase==='hand')st.ann=+a.slice(4);
+  else if(a.startsWith('deck:')){setDeck(a.slice(5));try{localStorage.setItem('skat-blatt',deckId)}catch(e){}}
   else if(a==='snd'){soundOn=!soundOn;try{localStorage.setItem('skat-ton',soundOn?'an':'aus')}catch(e){}if(soundOn)sfx('card')}
   else if(a==='reset'){if(st.confirm){st.list=[];st.tot=[0,0,0];st.confirm=false}else st.confirm=true}
   render();
@@ -468,7 +493,7 @@ const FACES={
 1:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#e7b84a"/><path d="M10 64c2-10 11-14 22-14s20 4 22 14z" fill="#7a2e3b"/><circle cx="32" cy="13" r="8" fill="#c9c3bb"/><path d="M15 42c0-15 8-25 17-25s17 10 17 25z" fill="#c9c3bb"/><ellipse cx="32" cy="36" rx="13" ry="15" fill="#f1c6a0"/><path d="M19 30c5-9 21-9 26 0-7-4-19-4-26 0z" fill="#aaa39a"/><g fill="none" stroke="#3a2a20" stroke-width="2" stroke-linecap="round"><circle cx="26.5" cy="35" r="4"/><circle cx="37.5" cy="35" r="4"/><path d="M30.5 35h3M27.5 44q4.5 3.5 9 0"/></g><circle cx="22" cy="41" r="2.4" fill="#f09a8c" opacity=".6"/><circle cx="42" cy="41" r="2.4" fill="#f09a8c" opacity=".6"/></svg>`,
 2:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#7fb6d9"/><path d="M10 64c2-10 11-14 22-14s20 4 22 14z" fill="#3c5a3a"/><ellipse cx="32" cy="37" rx="13" ry="15" fill="#e9b892"/><path d="M17 28c1-9 8-14 15-14s15 4 17 14z" fill="#454a54"/><path d="M14 28h37l-3 3.5H17z" fill="#2a2d33"/><circle cx="27" cy="36" r="1.9" fill="#2a1d16"/><circle cx="37" cy="36" r="1.9" fill="#2a1d16"/><path d="M23.5 44c3-3.5 6-3.5 8.5-1.2 2.5-2.3 5.5-2.3 8.5 1.2-3 2-5.5 1.2-8.5 0-3 1.2-5.5 2-8.5 0z" fill="#8a5a36"/><path d="M30 39.5q2 2.5 4 0" fill="none" stroke="#c98d68" stroke-width="1.6"/></svg>`};
 function card(c,tag='div',cls='',attr=''){
-  const f='JQK'.includes(c[1]),pip=`<svg aria-hidden="true"><use href="#${c[0]}"/></svg>`;
+  const f='JQK'.includes(c[1]),pip=`<svg aria-hidden="true"><use href="#${sym(c[0])}"/></svg>`;
   return `<${tag} class="card s-${c[0]}${f?' fc':''}${c[1]==='A'?' ace':''} ${cls}" data-c="${c}" aria-label="${SN[c[0]]} ${LONG[c[1]]}" ${attr}><span class="ix">${RL[c[1]]}${pip}</span><span class="mid">${f?RL[c[1]]:pip}</span><span class="ix b">${RL[c[1]]}${pip}</span></${tag}>`;
 }
 function active(){
@@ -508,7 +533,7 @@ function gameBtns(){
   const seg=h?`<div class="ann"><span>Ansage für Farbe und Grand:</span>${['Keine','Schneider','Schwarz'].map((t,i)=>`<button class="seg" data-a="ann:${i}" aria-pressed="${an===i}">${t}</button>`).join('')}</div>`:'';
   return seg+`<div class="gbs">${['d','h','s','c','g','n','no'].map(k=>{
     const g={t:k==='no'?'n':k,hand:h,ouvert:k==='no',ann:k.startsWith('n')?0:an},v=preview(st.hands[0],g),low=v<st.bidVal;
-    const ic=SU.includes(k)?`<svg class="s-${k}" aria-hidden="true"><use href="#${k}"/></svg>`:`<span class="gi">${k==='g'?'G':'0'}</span>`;
+    const ic=SU.includes(k)?`<svg class="s-${k}" aria-hidden="true"><use href="#${sym(k)}"/></svg>`:`<span class="gi">${k==='g'?'G':'0'}</span>`;
     return `<button class="gb${low?' low':''}" data-a="g:${k}"${dis?' disabled':''}${low?' title="Wert unter dem Gebot"':''}>${ic}<span>${gName({...g,hand:false,ann:0})}</span><em>${v}</em></button>`}).join('')}</div>`;
 }
 function barHTML(){
@@ -543,7 +568,7 @@ function render(){
     const ok=st.phase==='druecken'||(myTurn&&L.includes(c));
     return card(c,'button',`${st.sel.includes(c)?'sel':''}${myTurn&&!ok?' dim':''}`,`type="button"${ok?'':' disabled'}`)}).join('');
   fitHand();
-  $('lb').innerHTML=st.list.length?st.list.map(r=>`<tr><td>${r.n}</td><td>${r.g} ${r.val}${r.win?'':' <em>verl.</em>'}</td>${[0,1,2].map(p=>`<td class="hw">${p===r.p?r.tot:''}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="5" class="empty">Noch keine Spiele gezählt.</td></tr>';
+  $('lb').innerHTML=st.list.length?st.list.map(r=>`<tr><td>${r.n}</td><td>${r.go?gName(r.go):r.g} ${r.val}${r.win?'':' <em>verl.</em>'}</td>${[0,1,2].map(p=>`<td class="hw">${p===r.p?r.tot:''}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="5" class="empty">Noch keine Spiele gezählt.</td></tr>';
   $('lf').innerHTML=`<tr><td colspan="2">Summe</td>${st.tot.map(t=>`<td>${t}</td>`).join('')}</tr>`;
   if(st.list.length!==shownRows){
     const lst=document.querySelector('.lst'),calm=shownRows<0||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -551,6 +576,12 @@ function render(){
   }
   const rb=$('reset');rb.textContent=st.confirm?'Wirklich löschen?':'Liste löschen';rb.classList.toggle('warn',!!st.confirm);
   st.anim=null;
+  for(const id of ['fr','de'])$('dk-'+id).setAttribute('aria-pressed',deckId===id);
+  const N=SN,J=LONG.J;
+  $('r1').textContent=`Augen: ${LONG.A} 11, Zehn 10, König 4, ${LONG.Q} 3, ${J} 2. Zusammen 120, der Alleinspieler braucht 61 (Skat zählt für ihn).`;
+  $('r2').textContent=`Trumpf: ${N.c}-, ${N.s}-, ${N.h}-, ${N.d}-${J}, dann ${LONG.A}, 10, König, ${LONG.Q}, 9, 8, 7 der Trumpffarbe. Im Grand sind nur die ${PL} Trumpf.`;
+  $('r3').textContent=`Grundwerte: ${N.d} 9, ${N.h} 10, ${N.s} 11, ${N.c} 12, Grand 24. Null 23, Null Hand 35, Null ouvert 46, Null ouvert Hand 59.`;
+  $('r4').textContent=`Null: kein Trumpf, Reihenfolge ${RL.A}, K, ${RL.Q}, ${RL.J}, 10, 9, 8, 7. Der Alleinspieler darf keinen Stich machen.`;
   const sb=$('snd');sb.setAttribute('aria-pressed',soundOn);sb.lastElementChild.textContent=soundOn?'Ton an':'Ton aus';
   try{localStorage.setItem('skatrunde',JSON.stringify(st))}catch(e){}
   pump();
