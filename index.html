@@ -484,11 +484,25 @@ function handCard(c){
   else return;
   st.confirm=false;render();
 }
+/* Karte für dich automatisch spielen: die letzte Karte immer, beim Zugeben nur Luschen (7, 8, 9), die den Stich nicht holen können */
+function autoCard(){
+  if(st.phase!=='play'||st.turn!==0||st.trick.length>=3)return null;
+  const h=st.hands[0],g=st.game;
+  if(h.length===1)return h[0];
+  if(!st.trick.length||g.t==='n')return null;
+  const L=legal(h,st.trick,g),wc=st.trick.find(x=>x.p===winner(st.trick,g)).c;
+  if(L.every(c=>!pts(c)&&!beats(c,wc,g)))return L.slice().sort((a,b)=>pw(a,g)-pw(b,g))[0];
+  return null;
+}
 function pump(){
   clearTimeout(timer);let f=null,ms=750;
   if(st.phase==='bid'){const a=bidActor();if(a!==0){f=()=>aiBid(a);if(bidActor()!==0&&st.bid.say!==0&&st.bid.hear!==0)ms=450}}
   else if(st.phase==='aidecl'){f=()=>{aiDeclare(st.decl);startPlay()};ms=1300}
-  else if(st.phase==='play'){if(st.trick.length===3){f=collect;ms=1150}else if(st.turn!==0)f=()=>playCard(st.turn,aiPlay(st.turn))}
+  else if(st.phase==='play'){
+    if(st.trick.length===3){f=collect;ms=1150}
+    else if(st.turn!==0)f=()=>playCard(st.turn,aiPlay(st.turn));
+    else{const c=autoCard();if(c){f=()=>playCard(0,c);ms=900}}
+  }
   if(f)timer=setTimeout(()=>{f();render()},ms);
 }
 
@@ -592,6 +606,7 @@ function barHTML(){
   if(ph==='aidecl')return msg(`${NAMES[d]} nimmt den Skat auf und sagt an …`);
   if(ph==='play'){
     if(st.trick.length===3){const w=winner(st.trick,st.game);return msg(`${NAMES[w]} ${vb(w,'bekommst','bekommt')} den Stich.`)}
+    if(st.turn===0&&autoCard())return msg(st.hands[0].length===1?'Deine letzte Karte wird automatisch gespielt.':'Du hast nur Luschen zum Zugeben, die kleinste wird automatisch gespielt.');
     return msg(st.turn===0?(st.trick.length?'Du bist dran. Bedienen, wenn du kannst.':'Du spielst aus.'):`${NAMES[st.turn]} ist dran.`);
   }
   return st.partie?btn('newpartie','Neue Partie'):btn('next','Nächstes Spiel');
