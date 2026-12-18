@@ -181,6 +181,7 @@ details li{margin-bottom:6px}
   <p>Du spielst mit Gerda und Otto: reizen, Skat aufnehmen, drücken, ansagen und stechen.</p>
   <div class="opts">
   <div class="deck" role="group" aria-label="Kartenblatt"><span>Blatt</span><button class="seg" id="dk-fr" data-a="deck:fr">Französisch</button><button class="seg" id="dk-de" data-a="deck:de">Deutsch</button></div>
+  <button class="sndb" id="auto" data-a="auto" aria-pressed="true" title="Letzte Karte und Luschen beim Zugeben automatisch spielen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="10" height="15" rx="2"/><path class="wv" d="M16 8l3 4-3 4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span>Autospiel an</span></button>
   <button class="sndb" id="snd" data-a="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="wv" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span>Ton an</span></button>
   </div>
 </header>
@@ -473,6 +474,7 @@ function act(a){
   else if(a==='last')st.showLast=!st.showLast;
   else if(a.startsWith('ann:')&&st.phase==='hand')st.ann=+a.slice(4);
   else if(a.startsWith('deck:')){setDeck(a.slice(5));try{localStorage.setItem('skat-blatt',deckId)}catch(e){}}
+  else if(a==='auto'){autoOn=!autoOn;try{localStorage.setItem('skat-auto',autoOn?'an':'aus')}catch(e){}}
   else if(a==='snd'){soundOn=!soundOn;try{localStorage.setItem('skat-ton',soundOn?'an':'aus')}catch(e){}if(soundOn)sfx('card')}
   else if(a==='reset'){if(st.confirm){st.list=[];st.tot=[0,0,0];st.pw=[0,0,0];st.partie=null;st.confirm=false}else st.confirm=true}
   else if(a==='newpartie'&&st.phase==='end'&&st.partie){st.list=[];st.tot=[0,0,0];st.partie=null;st.dealer=(st.dealer+1)%3;deal()}
@@ -485,8 +487,10 @@ function handCard(c){
   st.confirm=false;render();
 }
 /* Karte für dich automatisch spielen: die letzte Karte immer, beim Zugeben nur Luschen (7, 8, 9), die den Stich nicht holen können */
+let autoOn=true;
+try{autoOn=localStorage.getItem('skat-auto')!=='aus'}catch(e){}
 function autoCard(){
-  if(st.phase!=='play'||st.turn!==0||st.trick.length>=3)return null;
+  if(!autoOn||st.phase!=='play'||st.turn!==0||st.trick.length>=3)return null;
   const h=st.hands[0],g=st.game;
   if(h.length===1)return h[0];
   if(!st.trick.length||g.t==='n')return null;
@@ -639,6 +643,7 @@ function render(){
   $('r2').textContent=`Trumpf: ${N.c}-, ${N.s}-, ${N.h}-, ${N.d}-${J}, dann ${LONG.A}, 10, König, ${LONG.Q}, 9, 8, 7 der Trumpffarbe. Im Grand sind nur die ${PL} Trumpf.`;
   $('r3').textContent=`Grundwerte: ${N.d} 9, ${N.h} 10, ${N.s} 11, ${N.c} 12, Grand 24. Null 23, Null Hand 35, Null ouvert 46, Null ouvert Hand 59.`;
   $('r4').textContent=`Null: kein Trumpf, Reihenfolge ${RL.A}, K, ${RL.Q}, ${RL.J}, 10, 9, 8, 7. Der Alleinspieler darf keinen Stich machen.`;
+  const ab=$('auto');ab.setAttribute('aria-pressed',autoOn);ab.lastElementChild.textContent=autoOn?'Autospiel an':'Autospiel aus';
   const sb=$('snd');sb.setAttribute('aria-pressed',soundOn);sb.lastElementChild.textContent=soundOn?'Ton an':'Ton aus';
   try{localStorage.setItem('skatrunde',JSON.stringify(st))}catch(e){}
   pump();
