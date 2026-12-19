@@ -181,6 +181,7 @@ details li{margin-bottom:6px}
   <p>Du spielst mit Gerda und Otto: reizen, Skat aufnehmen, drücken, ansagen und stechen.</p>
   <div class="opts">
   <div class="deck" role="group" aria-label="Kartenblatt"><span>Blatt</span><button class="seg" id="dk-fr" data-a="deck:fr">Französisch</button><button class="seg" id="dk-de" data-a="deck:de">Deutsch</button></div>
+  <button class="sndb" id="auto" data-a="auto" aria-pressed="true" title="Letzte Karte und Luschen beim Zugeben automatisch spielen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="10" height="15" rx="2"/><path class="wv" d="M16 8l3 4-3 4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span>Autospiel an</span></button>
   <button class="sndb" id="snd" data-a="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="wv" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span>Ton an</span></button>
   </div>
 </header>
@@ -195,12 +196,13 @@ details li{margin-bottom:6px}
   </section>
   <aside class="pad">
     <h2>Skatblock</h2>
+    <div class="lim"><label for="eing">Wenn alle passen</label><select id="eing"><option value="ramsch">Ramsch spielen</option><option value="neu">Neu geben</option></select></div>
     <div class="lim"><label for="limit">Partie endet bei</label><select id="limit"><option value="300">300 Minuspunkten</option><option value="500">500 Minuspunkten</option><option value="1000">1000 Minuspunkten</option><option value="0">nie (offene Liste)</option></select></div>
     <div id="pban"></div>
     <div class="lst">
       <table><thead><tr><th>Nr</th><th>Spiel</th><th>Du</th><th>Gerda</th><th>Otto</th></tr></thead><tbody id="lb"></tbody><tfoot id="lf"></tfoot></table>
     </div>
-    <p class="note">Minusliste: Gewinnt der Alleinspieler, bekommen beide Gegenspieler den Spielwert als Minus. Verliert er, bekommt er selbst den doppelten Spielwert als Minus. Wer die Grenze erreicht, verliert die Partie; wer dann die wenigsten Minuspunkte hat, gewinnt.</p>
+    <p class="note">Minusliste: Gewinnt der Alleinspieler, bekommen beide Gegenspieler den Spielwert als Minus. Verliert er, bekommt er selbst den doppelten Spielwert als Minus. Beim Ramsch bekommt, wer die meisten Augen hat, sie als Minus. Wer die Grenze erreicht, verliert die Partie; wer dann die wenigsten Minuspunkte hat, gewinnt.</p>
     <button class="ghost" id="reset" data-a="reset">Liste löschen</button>
     <details>
       <summary>Kurzregeln</summary>
@@ -213,6 +215,7 @@ details li{margin-bottom:6px}
         <li>Überreizt: Liegt der Spielwert unter dem Gebot, ist das Spiel verloren.</li>
         <li>Ansagen: Nur im Handspiel kann der Alleinspieler Schneider (mindestens 90 Augen) oder Schwarz (alle Stiche) ansagen. Jede Ansage bringt eine Stufe mehr; wird sie nicht erreicht, ist das Spiel verloren und die angesagten Stufen zählen trotzdem.</li>
         <li id="r4"></li>
+        <li id="r5"></li>
       </ul>
     </details>
   </aside>
@@ -252,7 +255,7 @@ const sorted=(h,g)=>h.slice().sort((a,b)=>sortKey(a,g)-sortKey(b,g));
 function spitzen(cards,t){const q=['cJ','sJ','hJ','dJ'];if(SU.includes(t))q.push(...'ATKQ987'.split('').map(r=>t+r));const mit=cards.includes(q[0]);let n=0;for(const c of q){if(cards.includes(c)!==mit)break;n++}return{mit,n}}
 const nullVal=g=>g.ouvert?(g.hand?59:46):(g.hand?35:23);
 const ANN=['','Schneider angesagt','Schwarz angesagt'];
-const gName=g=>(g.t==='n'?(g.ouvert?'Null ouvert':'Null'):g.t==='g'?'Grand':SN[g.t])+(g.hand?' Hand':'')+(g.ann?', '+ANN[g.ann]:'');
+const gName=g=>g.t==='r'?'Ramsch':(g.t==='n'?(g.ouvert?'Null ouvert':'Null'):g.t==='g'?'Grand':SN[g.t])+(g.hand?' Hand':'')+(g.ann?', '+ANN[g.ann]:'');
 const preview=(cards,g)=>g.t==='n'?nullVal(g):BASE[g.t]*(spitzen(cards,g.t).n+1+(g.hand?1:0)+(g.ann>=1?2:0)+(g.ann>=2?2:0));
 const vb=(p,du,er)=>p===0?du:er;
 
@@ -315,6 +318,7 @@ function aiPlay(p){
   if(L.length===1)return L[0];
   const E=c=>es(c,g),P=c=>pw(c,g),isT=c=>E(c)==='T';
   const unseen=deck().filter(c=>!st.played.includes(c)&&!h.includes(c)&&!(isD&&st.skat.includes(c)));
+  if(g.t==='r')return ramschPlay(L);
   if(g.t==='n')return nullPlay(L,isD,unseen);
   const opps=isD?[0,1,2].filter(q=>q!==p):[st.decl];
   const trOut=unseen.some(isT);
@@ -345,6 +349,17 @@ function aiPlay(p){
   if(tW.length&&(tp>0||!isT(tW[0])))return best(tW);
   if(isD&&W.length&&tp>=10)return W.sort((a,b)=>P(b)-P(a))[0];
   return low(L);
+}
+/* Ramsch: jeder für sich, möglichst wenig Augen nehmen */
+function ramschPlay(L){
+  const g=st.game,tr=st.trick,h=st.hands[st.turn],E=c=>es(c,g),P=c=>pw(c,g);
+  const unseen=deck().filter(c=>!st.played.includes(c)&&!h.includes(c));
+  const higher=c=>unseen.filter(u=>E(u)===E(c)&&P(u)>P(c)).length;
+  if(!tr.length)return L.slice().sort((a,b)=>(higher(b)>0)-(higher(a)>0)||pts(a)-pts(b)||higher(b)-higher(a))[0];
+  const wc=tr.find(x=>x.p===winner(tr,g)).c,under=L.filter(c=>!beats(c,wc,g));
+  if(under.length)return under.sort((a,b)=>pts(b)-pts(a)||P(b)-P(a))[0];
+  if(tr.length===2)return L.slice().sort((a,b)=>pts(a)-pts(b)||P(b)-P(a))[0];
+  return L.slice().sort((a,b)=>P(a)-P(b))[0];
 }
 function nullPlay(L,isD,unseen){
   const g=st.game,tr=st.trick,P=c=>pw(c,g),asc=a=>a.slice().sort((x,y)=>P(x)-P(y)),desc=a=>asc(a).reverse();
@@ -410,7 +425,7 @@ function stageEnd(w){
   else{b.stage=3;b.hear=w}
 }
 function endBid(w){
-  if(w<0){st.phase='passed';return}
+  if(w<0){if((st.eing||'ramsch')==='ramsch'){st.decl=-1;st.bidVal=0;st.game={t:'r'};startPlay()}else st.phase='passed';return}
   st.decl=w;st.bidVal=st.bid.val;st.phase=w===0?'skat':'aidecl';
 }
 function aiBid(p){
@@ -421,7 +436,7 @@ function aiBid(p){
 }
 function startPlay(){
   Object.assign(st,{phase:'play',turn:(st.dealer+1)%3,trick:[],won:[[],[],[]],played:[],void:[{},{},{}],say:{},last:null});
-  st.dcards=st.hands[st.decl].concat(st.skat);
+  st.dcards=st.decl>=0?st.hands[st.decl].concat(st.skat):[];
 }
 function playCard(p,c){
   const h=st.hands[p],g=st.game;h.splice(h.indexOf(c),1);
@@ -431,10 +446,33 @@ function playCard(p,c){
 }
 function collect(){
   const w=winner(st.trick,st.game);
-  st.won[w].push(...st.trick.map(x=>x.c));st.last=st.trick;st.trick=[];st.turn=w;sfx('sweep');
+  st.won[w].push(...st.trick.map(x=>x.c));st.last=st.trick;st.trick=[];st.turn=w;st.lastW=w;sfx('sweep');
   if((st.game.t==='n'&&w===st.decl)||(st.game.ann===2&&w!==st.decl)||!st.hands[w].length)finish();
 }
+function finishRamsch(){
+  const tk=st.won.map(w=>w.length/3),lw=st.lastW,sk=sum(st.skat);
+  st.won[lw].push(...st.skat);
+  const A=st.won.map(sum),dm=tk.indexOf(10);
+  let pay,amt,title,calc;
+  if(dm>=0){
+    pay=[0,1,2].filter(p=>p!==dm);amt=120;
+    title=`${NAMES[dm]} ${vb(dm,'machst','macht')} einen Durchmarsch!`;
+    calc=`Durchmarsch: alle Stiche für ${dm===0?'dich':NAMES[dm]}, die anderen bekommen je 120 Minus`;
+  }else{
+    const mx=Math.max(...A),jf=[0,1,2].filter(p=>!tk[p]);
+    pay=[0,1,2].filter(p=>A[p]===mx);amt=mx*2**jf.length;
+    title=pay.length>1?`${both(pay)} verlieren.`:`${NAMES[pay[0]]} ${vb(pay[0],'verlierst','verliert')}.`;
+    calc=`Die meisten Augen: ${mx}`+(jf.length?`. Jungfrau (${both(jf)} ohne Stich): × ${2**jf.length} = ${amt}`:'');
+  }
+  const dl=[0,0,0];for(const p of pay){dl[p]=-amt;st.tot[p]-=amt}
+  const aug=`Augen: ${[0,1,2].map(p=>`${NAMES[p]} ${A[p]}`).join(', ')}. Den Skat (${sk} Augen) ${lw===0?'bekamst du':'bekam '+NAMES[lw]} mit dem letzten Stich.`;
+  st.list.push({n:st.list.length+1,p:-1,g:'Ramsch',go:st.game,val:amt,win:false,dl,T:st.tot.slice()});
+  checkPartie();
+  st.res={win:!pay.includes(0),calc,aug,score:-amt,pay,title};
+  st.phase='end';
+}
 function finish(){
+  if(st.game.t==='r')return finishRamsch();
   const d=st.decl,g=st.game,dT=st.won[d].length/3,dP=sum(st.won[d])+sum(st.skat);
   let win,val,calc,aug;
   if(g.t==='n'){
@@ -473,6 +511,7 @@ function act(a){
   else if(a==='last')st.showLast=!st.showLast;
   else if(a.startsWith('ann:')&&st.phase==='hand')st.ann=+a.slice(4);
   else if(a.startsWith('deck:')){setDeck(a.slice(5));try{localStorage.setItem('skat-blatt',deckId)}catch(e){}}
+  else if(a==='auto'){autoOn=!autoOn;try{localStorage.setItem('skat-auto',autoOn?'an':'aus')}catch(e){}}
   else if(a==='snd'){soundOn=!soundOn;try{localStorage.setItem('skat-ton',soundOn?'an':'aus')}catch(e){}if(soundOn)sfx('card')}
   else if(a==='reset'){if(st.confirm){st.list=[];st.tot=[0,0,0];st.pw=[0,0,0];st.partie=null;st.confirm=false}else st.confirm=true}
   else if(a==='newpartie'&&st.phase==='end'&&st.partie){st.list=[];st.tot=[0,0,0];st.partie=null;st.dealer=(st.dealer+1)%3;deal()}
@@ -485,8 +524,10 @@ function handCard(c){
   st.confirm=false;render();
 }
 /* Karte für dich automatisch spielen: die letzte Karte immer, beim Zugeben nur Luschen (7, 8, 9), die den Stich nicht holen können */
+let autoOn=true;
+try{autoOn=localStorage.getItem('skat-auto')!=='aus'}catch(e){}
 function autoCard(){
-  if(st.phase!=='play'||st.turn!==0||st.trick.length>=3)return null;
+  if(!autoOn||st.phase!=='play'||st.turn!==0||st.trick.length>=3)return null;
   const h=st.hands[0],g=st.game;
   if(h.length===1)return h[0];
   if(!st.trick.length||g.t==='n')return null;
@@ -565,6 +606,7 @@ function ctrHTML(){
   if(ph==='bid')chip=st.bid.val?`Reizen: ${st.bid.val}`:'Reizen';
   else if(ph==='passed')chip='Eingepasst';
   else if(!inPlay())chip=`${NAMES[d]} ${vb(d,'hast','hat')} das Spiel für ${st.bidVal}`;
+  else if(st.game.t==='r')chip='Ramsch: Alle haben gepasst, jeder spielt für sich. Wenig Augen sind gut.';
   else chip=`${NAMES[d]} ${vb(d,'spielst','spielt')} ${gName(st.game)}, gereizt ${st.bidVal}`;
   if(ph==='play'&&st.last)chip+=` <button class="lnk" data-a="last">${st.showLast?'Zurück':'Letzter Stich'}</button>`;
   if(ph==='play'){
@@ -574,7 +616,7 @@ function ctrHTML(){
   }else if(ph==='end'){
     const r=st.res;
     const pe=st.partie?partieText():null;
-    body=`<div class="res">${pe?`<div class="pend"><b>Partie beendet</b>${pe[0]} ${pe[1]}</div>`:''}<h3>${r.title}</h3><p>${gName(st.game)}, gereizt ${st.bidVal}</p><p>${r.aug}</p><p class="calc">${r.calc}</p><p class="score ${r.pay&&!r.pay.includes(0)?'w':'l'}">${r.pay?`${r.pay.length>1?'Je ':''}${fmt(r.score)} für ${dat(r.pay)}`:`${fmt(r.score)} für ${dat([d])}`}</p><div class="skat"><span class="lbl">Skat</span>${st.skat.map(c=>card(c,'div','sm')).join('')}</div></div>`;
+    body=`<div class="res">${pe?`<div class="pend"><b>Partie beendet</b>${pe[0]} ${pe[1]}</div>`:''}<h3>${r.title}</h3><p>${st.game.t==='r'?'Ramsch, alle haben gepasst':`${gName(st.game)}, gereizt ${st.bidVal}`}</p><p>${r.aug}</p><p class="calc">${r.calc}</p><p class="score ${r.pay&&!r.pay.includes(0)?'w':'l'}">${r.pay?`${r.pay.length>1?'Je ':''}${fmt(r.score)} für ${dat(r.pay)}`:`${fmt(r.score)} für ${dat([d])}`}</p><div class="skat"><span class="lbl">Skat</span>${st.skat.map(c=>card(c,'div','sm')).join('')}</div></div>`;
   }else if(ph==='druecken'){
     body=`<div class="skat">${[0,1].map(i=>st.sel[i]?card(st.sel[i]):'<span class="slot"></span>').join('')}</div><span class="lbl">In den Skat</span>`;
   }else body=`<div class="skat">${st.skat.map(()=>'<div class="card bk"></div>').join('')}</div><span class="lbl">Skat</span>`;
@@ -625,7 +667,7 @@ function render(){
   $('lf').innerHTML=`<tr><td colspan="2">Summe</td>${st.tot.map(t=>`<td>${fmt(t)}</td>`).join('')}</tr>`
     +(st.limit?`<tr class="meter"><td colspan="2">bis ${fmt(-st.limit)}</td>${st.tot.map(t=>{const f=Math.min(100,-t/st.limit*100);return `<td><span class="tk"><i class="${f>=80?'hot':''}" style="width:${Math.max(f,2).toFixed(1)}%"></i></span></td>`}).join('')}</tr>`:'')
     +(st.pw.some(x=>x)?`<tr class="pw"><td colspan="2">Partien gewonnen</td>${st.pw.map(x=>`<td>${x}</td>`).join('')}</tr>`:'');
-  $('limit').value=String(st.limit);
+  $('limit').value=String(st.limit);$('eing').value=st.eing||'ramsch';
   if(st.partie){const t=partieText();$('pban').innerHTML=`<p class="pban">Partie beendet. ${t[0]} ${t[1]}</p>`}else $('pban').innerHTML='';
   if(st.list.length!==shownRows){
     const lst=document.querySelector('.lst'),calm=shownRows<0||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -638,7 +680,9 @@ function render(){
   $('r1').textContent=`Augen: ${LONG.A} 11, Zehn 10, König 4, ${LONG.Q} 3, ${J} 2. Zusammen 120, der Alleinspieler braucht 61 (Skat zählt für ihn).`;
   $('r2').textContent=`Trumpf: ${N.c}-, ${N.s}-, ${N.h}-, ${N.d}-${J}, dann ${LONG.A}, 10, König, ${LONG.Q}, 9, 8, 7 der Trumpffarbe. Im Grand sind nur die ${PL} Trumpf.`;
   $('r3').textContent=`Grundwerte: ${N.d} 9, ${N.h} 10, ${N.s} 11, ${N.c} 12, Grand 24. Null 23, Null Hand 35, Null ouvert 46, Null ouvert Hand 59.`;
+  $('r5').textContent=`Ramsch: Haben alle gepasst, spielt jeder für sich, Trumpf sind nur die ${PL}. Den Skat bekommt, wer den letzten Stich macht. Wer die meisten Augen hat, bekommt sie als Minus (bei Gleichstand alle). Jungfrau: Macht jemand keinen Stich, zählt das Minus doppelt. Durchmarsch: Wer alle Stiche macht, gibt den anderen je 120 Minus.`;
   $('r4').textContent=`Null: kein Trumpf, Reihenfolge ${RL.A}, K, ${RL.Q}, ${RL.J}, 10, 9, 8, 7. Der Alleinspieler darf keinen Stich machen.`;
+  const ab=$('auto');ab.setAttribute('aria-pressed',autoOn);ab.lastElementChild.textContent=autoOn?'Autospiel an':'Autospiel aus';
   const sb=$('snd');sb.setAttribute('aria-pressed',soundOn);sb.lastElementChild.textContent=soundOn?'Ton an':'Ton aus';
   try{localStorage.setItem('skatrunde',JSON.stringify(st))}catch(e){}
   pump();
@@ -649,6 +693,7 @@ function fitHand(){
   el.style.setProperty('--ov',(step-cw)+'px');
 }
 const roHand=new ResizeObserver(fitHand);roHand.observe($('hand'));
+$('eing').addEventListener('change',e=>{st.eing=e.target.value;render()});
 $('limit').addEventListener('change',e=>{st.limit=+e.target.value;checkPartie();render()});
 document.addEventListener('click',e=>{
   const x=audio();if(x&&x.state==='suspended')x.resume().catch(()=>{});
