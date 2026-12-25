@@ -258,6 +258,7 @@ const ANN=['','Schneider angesagt','Schwarz angesagt'];
 const gName=g=>g.t==='r'?'Ramsch':(g.t==='n'?(g.ouvert?'Null ouvert':'Null'):g.t==='g'?'Grand':SN[g.t])+(g.hand?' Hand':'')+(g.ann?', '+ANN[g.ann]:'');
 const preview=(cards,g)=>g.t==='n'?nullVal(g):BASE[g.t]*(spitzen(cards,g.t).n+1+(g.hand?1:0)+(g.ann>=1?2:0)+(g.ann>=2?2:0));
 const vb=(p,du,er)=>p===0?du:er;
+const stiche=n=>n===1?'1 Stich':`${n} Stiche`;
 
 /* ---------- KI: Blattbewertung ---------- */
 function strength(h,t){
@@ -292,6 +293,9 @@ function evalBid(h){
   if(nullPen(h)===0&&23>best.v)best={v:23,l:'Null'};
   return best;
 }
+/* Gewinnchance je Blattstärke, aus simulierten Spielen dieser KI geschätzt */
+const NULL_CHANCE=[.76,.38,.24,.14,.09,.05,.03];
+const chance=(t,m)=>t==='g'?1/(1+Math.exp(.15-.8*m)):1/(1+Math.exp(1.08-.68*m));
 function aiDeclare(p){
   const h=st.hands[p].concat(st.skat);let best=null;
   for(const t of [...SU,'g','n']){
@@ -305,8 +309,9 @@ function aiDeclare(p){
     const g={t,hand:false,ouvert:false};
     let val=preview(h,g);
     if(t==='n'&&st.bidVal>23&&bs>=0){g.ouvert=true;val=46}
-    const margin=t==='n'?bs:bs-(t==='g'?9.2:8);
-    const score=(val>=st.bidVal?100:0)+margin;
+    // Erwartungswert: gewonnen zählt der Spielwert, verloren das Doppelte als Minus, überreizt ist sicher verloren
+    const w=t==='n'?NULL_CHANCE[nullPen(h.filter(c=>!bd.includes(c)))]||.01:chance(t,bs-(t==='g'?9.2:8));
+    const score=val>=st.bidVal?val*(3*w-2):-2*(t==='n'?st.bidVal:BASE[t]*Math.ceil(st.bidVal/BASE[t]));
     if(!best||score>best.score)best={score,g,d:bd};
   }
   st.hands[p]=h.filter(c=>!best.d.includes(c));st.skat=best.d;st.game=best.g;
@@ -485,7 +490,7 @@ function finish(){
     win=dP>=61&&!missed;val=BASE[g.t]*m;
     calc=`${sp.mit?'mit':'ohne'} ${sp.n}, Spiel ${sp.n+1}${g.hand?', Hand':''}${sn?', Schneider':''}${a>=1?', Schneider angesagt':''}${sw?', Schwarz':''}${a>=2?', Schwarz angesagt':''}: ${m} × ${BASE[g.t]} = ${val}`;
     if(missed)calc+=`. ${a===2?'Schwarz':'Schneider'} angesagt, aber nicht erreicht`;
-    const tk=dT===1?'1 Stich':`${dT} Stiche`;
+    const tk=stiche(dT);
     aug=a===2&&dT<10?`Ein Stich ging an die Gegenspieler, Alleinspieler hatte ${tk}.`:`Augen: Alleinspieler ${dP}, Gegenspieler ${120-dP}${sw&&a<2?(dT?' (schwarz gespielt)':' (schwarz verloren)'):''}`;
   }
   if(val<st.bidVal){win=false;val=g.t==='n'?st.bidVal:BASE[g.t]*Math.ceil(st.bidVal/BASE[g.t]);calc+=`. Überreizt, gereizt war ${st.bidVal}: zählt ${val}`}
@@ -599,7 +604,7 @@ function oppHTML(p){
   const dc=st.decl===p,open=inPlay()&&st.game.ouvert&&dc;
   const cards=open?`<div class="open">${sorted(st.hands[p],st.game).map(c=>card(c,'div','mini')).join('')}</div>`
     :`<div class="backs">${st.hands[p].map(()=>'<i class="back"></i>').join('')}</div>`;
-  return `<div class="face${active()===p?' on':''}">${FACES[p]}</div><b>${NAMES[p]}</b><small>${posOf(p)}</small>${dc?'<span class="badge">Alleinspieler</span>':''}${st.say[p]?`<span class="bub">${st.say[p]}</span>`:''}${cards}${inPlay()?`<small>${st.won[p].length/3} Stiche</small>`:''}`;
+  return `<div class="face${active()===p?' on':''}">${FACES[p]}</div><b>${NAMES[p]}</b><small>${posOf(p)}</small>${dc?'<span class="badge">Alleinspieler</span>':''}${st.say[p]?`<span class="bub">${st.say[p]}</span>`:''}${cards}${inPlay()?`<small>${stiche(st.won[p].length/3)}</small>`:''}`;
 }
 function ctrHTML(){
   const d=st.decl,ph=st.phase;let chip='',body='';
@@ -657,7 +662,7 @@ let shownRows=-1;
 function render(){
   $('w').innerHTML=oppHTML(1);$('e').innerHTML=oppHTML(2);
   $('ctr').innerHTML=ctrHTML();$('bar').innerHTML=barHTML();
-  $('me').innerHTML=`<b>Du</b><small>${posOf(0)}</small>${st.decl===0?'<span class="badge">Alleinspieler</span>':''}${st.say[0]&&st.phase!=='play'?`<span class="bub">${st.say[0]}</span>`:''}${inPlay()?`<small>${st.won[0].length/3} Stiche</small>`:''}${active()===0?'<span class="badge">Du bist dran</span>':''}`;
+  $('me').innerHTML=`<b>Du</b><small>${posOf(0)}</small>${st.decl===0?'<span class="badge">Alleinspieler</span>':''}${st.say[0]&&st.phase!=='play'?`<span class="bub">${st.say[0]}</span>`:''}${inPlay()?`<small>${stiche(st.won[0].length/3)}</small>`:''}${active()===0?'<span class="badge">Du bist dran</span>':''}`;
   const myTurn=st.phase==='play'&&st.turn===0&&st.trick.length<3,L=myTurn?legal(st.hands[0],st.trick,st.game):[];
   $('hand').innerHTML=sorted(st.hands[0],inPlay()?st.game:null).map(c=>{
     const ok=st.phase==='druecken'||(myTurn&&L.includes(c));
