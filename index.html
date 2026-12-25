@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skatrunde</title>
+<meta name="claude:search" content="Skat gegen zwei Computergegner, Gerda und Otto, an einem gezeichneten Skattisch mit grünem Filz. Man reizt, drückt, sagt an und sticht; ein Skatblock führt die Minusliste. Mit französischem oder deutschem Blatt, Ramsch und einem Optionsmenü. Deutsches Kartenspiel, Skat game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
@@ -20,9 +21,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 'Barlow',system-ui,sans-serif;overflow-x:clip}
-.top{max-width:1240px;margin:0 auto;padding:20px max(16px,3vw) 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.top{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{margin:0;font:700 clamp(32px,4vw,44px)/1.05 'Barlow Condensed',sans-serif;letter-spacing:-.01em}
-.top p{margin:0;opacity:.85;max-width:60ch}
 .wrap{max-width:1240px;margin:0 auto;padding:14px max(16px,3vw) 36px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
 .tbl{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);grid-template-areas:"w c e" "bar bar bar" "me me me" "hand hand hand";gap:10px 12px;padding:18px clamp(10px,2vw,24px) 16px;border-radius:30px;background:radial-gradient(120% 90% at 50% 35%,var(--f1),var(--f2));border:12px solid var(--rim);box-shadow:inset 0 0 0 2px var(--rim2),inset 0 10px 40px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.35);--cw:clamp(50px,6.6vw,76px)}
 .opp{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
@@ -63,10 +63,6 @@ h1{margin:0;font:700 clamp(32px,4vw,44px)/1.05 'Barlow Condensed',sans-serif;let
 .s-s{--sc:#1d8538}
 .s-h{--sc:#d22c2c}
 .s-d{--sc:#e08600}
-.de .s-c{--sc:#6e4518}
-.de .s-s{--sc:#2c7f2c}
-.de .s-h{--sc:#cf2a2a}
-.de .s-d{--sc:#d48d00}
 .card .ix{position:absolute;left:5%;top:4%;width:26%;display:flex;flex-direction:column;align-items:center;gap:2px}
 .card .ix.b{left:auto;top:auto;right:5%;bottom:4%;rotate:180deg}
 .card svg{display:block;width:100%;height:auto;aspect-ratio:1}
@@ -75,6 +71,21 @@ h1{margin:0;font:700 clamp(32px,4vw,44px)/1.05 'Barlow Condensed',sans-serif;let
 .card.ace .mid svg{width:108%}
 .card.fc .mid{border-radius:calc(var(--cw)*.06);background:color-mix(in srgb,var(--sc) 13%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sc) 55%,#fff);font-size:calc(var(--cw)*.46)}
 .card.bk{background:repeating-linear-gradient(45deg,#a3283a 0 6px,#7e1a2b 6px 12px);border:4px solid #fff}
+/* Deutsches Blatt: Bilder aus blatt/ (KDE/XSkat, GPL-2.0-or-later), Rückseite mit Kornblumen */
+.card.dt{background:#fffdf6 url(blatt/deutsch.webp) calc(var(--bx)/7*100%) calc(var(--by)/3*100%)/800% 400% border-box;border-color:#b9b19d;color:#1d1712;text-shadow:0 0 2px #fffdf6,0 0 2px #fffdf6,0 0 3px #fffdf6}
+.dt .ix{left:3%;top:2.5%;width:auto;min-width:17%;letter-spacing:-.03em}
+.dt .ix.b{right:3%;bottom:2.5%}
+.zz{display:block;width:20px;height:20px;flex:none;background:url(blatt/zeichen.webp) 0 0/400% 100%}
+.z-s{background-position-x:33.333%}
+.z-h{background-position-x:66.667%}
+.z-d{background-position-x:100%}
+.gb .zz{width:24px;height:24px;margin-inline:-2px}
+.dt:not(.mini) .zz{display:none}
+.card.dt.mini{background:#fffdf6}
+.dt.mini .ix{left:0;width:100%}
+.dt.mini .zz{width:24px;height:24px}
+:root.de .back,:root.de .card.bk{background:#e9eef8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cg fill='%232f5fb8'%3E%3Cpath d='M0 0-2-5.5 0-4.3 2-5.5z' transform='rotate(0)'/%3E%3Cpath d='M0 0-2-5.5 0-4.3 2-5.5z' transform='rotate(60)'/%3E%3Cpath d='M0 0-2-5.5 0-4.3 2-5.5z' transform='rotate(120)'/%3E%3Cpath d='M0 0-2-5.5 0-4.3 2-5.5z' transform='rotate(180)'/%3E%3Cpath d='M0 0-2-5.5 0-4.3 2-5.5z' transform='rotate(240)'/%3E%3Cpath d='M0 0-2-5.5 0-4.3 2-5.5z' transform='rotate(300)'/%3E%3C/g%3E%3Ccircle r='1.3' fill='%23f0b429'/%3E%3C/g%3E%3C/defs%3E%3Crect width='22' height='22' fill='%23e9eef8'/%3E%3Cuse href='%23f' x='5.5' y='5.5'/%3E%3Cuse href='%23f' x='16.5' y='16.5'/%3E%3Cpath d='M16.5 3v5M14.5 5.5h4M5.5 14v5M3.5 16.5h4' stroke='%233c8a4a' stroke-width='1'/%3E%3C/svg%3E") 0 0/20px}
+:root.de .back{background-size:13px;box-shadow:0 0 0 1px #5c79b5,0 1px 3px rgba(0,0,0,.4)}
 .card.mini{--cw:36px}
 .card.mini .mid,.card.mini .ix.b{display:none}
 .card.mini .ix{width:70%;left:15%;font-size:15px}
@@ -135,7 +146,7 @@ tr.meter i.hot{background:var(--red)}
 tr.meter td:nth-child(n+2){border-left:1px solid var(--rule)}
 tfoot td:nth-child(n+2){text-align:right;border-left:1px solid var(--rule)}
 tr.pw td{font:600 13px 'Barlow',sans-serif;color:inherit;border:0;opacity:.85}
-.lim{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;font-size:15px}
+.lim{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 8px;font-size:16px;font-weight:600}
 .lim select{min-height:44px;font:600 16px 'Barlow',sans-serif;padding:0 8px;border-radius:8px;border:1.5px solid currentColor;background:var(--paper);color:var(--pink)}
 .pban{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--brass);color:#2b1d02;font-weight:600;font-size:15px}
 .res .pend{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--brass);color:#2b1d02}
@@ -143,25 +154,44 @@ tr.pw td{font:600 13px 'Barlow',sans-serif;color:inherit;border:0;opacity:.85}
 tfoot td{border-top:2px solid currentColor;border-bottom:0;font:600 24px/1.2 'Caveat',cursive;color:var(--pencil)}
 tfoot td:first-child{font:700 15px 'Barlow Condensed',sans-serif;color:inherit}
 .empty{text-align:left;opacity:.7;padding:10px 6px}
-.note{font-size:14px;opacity:.8;margin:10px 0}
 .ghost{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid currentColor;background:none;color:inherit;font:600 15px 'Barlow',sans-serif;cursor:pointer}
 .ghost.warn{color:var(--red)}
 details{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
 summary{cursor:pointer;font:700 19px 'Barlow Condensed',sans-serif;min-height:32px}
 details ul{margin:6px 0 0;padding-left:18px;font-size:14px}
 details li{margin-bottom:6px}
-.opts{margin-left:auto;align-self:center;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.deck{display:flex;align-items:center;gap:6px}
-.deck span{font-size:15px;font-weight:600}
-.sndb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:transparent;color:var(--ink);font:600 16px 'Barlow',sans-serif;cursor:pointer}
-.sndb svg{width:22px;height:22px;flex:none}
-.sndb[aria-pressed=false] .wv,.sndb[aria-pressed=true] .x{display:none}
+.optb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:transparent;color:var(--ink);font:600 16px 'Barlow',sans-serif;cursor:pointer}
+.optb svg{width:22px;height:22px;flex:none}
+dialog{border:0;padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:18px;background:var(--paper);color:var(--pink);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(5,20,12,.6)}
+.ob{padding:16px 20px 20px}
+.oh{display:flex;align-items:center;justify-content:space-between}
+.oh h2{margin:0;font:700 30px/1.1 'Barlow Condensed',sans-serif}
+.ox{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;border:0;background:none;color:inherit;border-radius:10px;cursor:pointer}
+.ox svg{width:22px;height:22px}
+.ob h3{margin:16px 0 6px;font:700 19px/1.2 'Barlow Condensed',sans-serif}
+.oh+h3{margin-top:6px}
+.dks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border-radius:12px;border:2px solid var(--rule);background:none;color:inherit;font:600 16px 'Barlow',sans-serif;cursor:pointer}
+.dk[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 2px var(--brass)}
+.pv{display:flex}
+.pv .card{--cw:clamp(44px,13vw,56px)}
+.pv .card+.card{margin-left:-14px}
+.sw{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:none;color:inherit;text-align:left;cursor:pointer;font:16px/1.3 'Barlow',sans-serif}
+.sw b{display:block;font-weight:600}
+.sw small{font-size:14px;opacity:.75}
+.sw i{flex:none;width:50px;height:28px;border-radius:14px;background:light-dark(#8d8f86,#5d6656);position:relative;transition:background .15s}
+.sw i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:translate .15s}
+.sw[aria-checked=true] i{background:#2f8a59}
+.sw[aria-checked=true] i::after{translate:22px 0}
+.of{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+dialog button:focus-visible,dialog select:focus-visible{outline-color:var(--pencil)}
 .ann{width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}
 .ann span{font-size:15px;font-weight:600}
 .seg{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:var(--ink);font:600 16px 'Barlow',sans-serif;cursor:pointer}
 .seg[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#2b1d02}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.pad{max-width:640px}}
-@media(max-width:600px){.gbs{grid-template-columns:repeat(2,minmax(0,1fr))}.tbl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"w e" "c c" "bar bar" "me me" "hand hand";border-width:8px;border-radius:22px;padding:12px 8px 12px;--cw:56px}.face{width:50px;height:50px}.hand{--cw:56px}.top p{font-size:15px}}
+@media(max-width:600px){.gbs{grid-template-columns:repeat(2,minmax(0,1fr))}.tbl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"w e" "c c" "bar bar" "me me" "hand hand";border-width:8px;border-radius:22px;padding:12px 8px 12px;--cw:56px}.face{width:50px;height:50px}.hand{--cw:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -171,19 +201,10 @@ details li{margin-bottom:6px}
 <symbol id="d" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5 20 12 12 22.5 4 12z"/></symbol>
 <symbol id="s" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C9.2 6.4 3 9.4 3 14c0 2.8 2.1 4.8 4.6 4.8 1.5 0 2.7-.6 3.5-1.6-.3 2-1.2 3.4-2.7 4.4h7.2c-1.5-1-2.4-2.4-2.7-4.4.8 1 2 1.6 3.5 1.6 2.5 0 4.6-2 4.6-4.8C21 9.4 14.8 6.4 12 2z"/></symbol>
 <symbol id="c" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="6.6" r="4.4"/><circle cx="6.9" cy="13.4" r="4.4"/><circle cx="17.1" cy="13.4" r="4.4"/><circle cx="12" cy="12" r="2.6"/><path d="M10.7 12h2.6l.7 5.8c.4 1.9 1.4 3 2.8 3.8H7.2c1.4-.8 2.4-1.9 2.8-3.8z"/></g></symbol>
-<symbol id="gc" viewBox="0 0 24 24"><g fill="currentColor"><path d="M11.1 6.4 10.8 2h2.4l-.3 4.4z"/><path d="M5.4 11.4C5.4 8 8.4 5.8 12 5.8s6.6 2.2 6.6 5.6z"/><path d="M12 22.4c-3.4 0-5.7-3.1-5.7-6.7 0-1.2.2-2.2.6-3.1h10.2c.4.9.6 1.9.6 3.1 0 3.6-2.3 6.7-5.7 6.7z"/></g><g fill="#fff" opacity=".75"><circle cx="9" cy="9.3" r=".9"/><circle cx="12" cy="8.3" r=".9"/><circle cx="15" cy="9.3" r=".9"/></g></symbol>
-<symbol id="gs" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8C6.8 5.8 4.3 9.9 4.3 14c0 3.6 2.8 6.2 6.4 6.5v2.3h2.6v-2.3c3.6-.3 6.4-2.9 6.4-6.5 0-4.1-2.5-8.2-7.7-12.2z"/><path d="M12 5.5v14M12 10.5 8.6 8.2M12 10.5l3.4-2.3M12 14.5l-4-2.6M12 14.5l4-2.6" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".8"/></symbol>
-<symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22C5.3 16.6 2 12.8 2 8.8 2 5.7 4.3 3.2 7.2 3.2c2.1 0 3.8 1.1 4.8 2.9 1-1.8 2.7-2.9 4.8-2.9 2.9 0 5.2 2.5 5.2 5.6 0 4-3.3 7.8-10 13.2z"/><path d="M6.6 7.4c.5-1.2 1.6-1.9 2.6-1.9" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".7"/></symbol>
-<symbol id="gd" viewBox="0 0 24 24"><rect x="10.6" y="1.8" width="2.8" height="3.6" rx="1.2" fill="currentColor"/><circle cx="12" cy="13" r="8.6" fill="currentColor"/><path d="M3.8 11.2h16.4" stroke="#fff" stroke-width="1.3" opacity=".8"/><path d="M12 15.6v4.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.9" fill="#fff"/></symbol>
 </defs></svg>
 <header class="top">
   <h1>Skatrunde</h1>
-  <p>Du spielst mit Gerda und Otto: reizen, Skat aufnehmen, drücken, ansagen und stechen.</p>
-  <div class="opts">
-  <div class="deck" role="group" aria-label="Kartenblatt"><span>Blatt</span><button class="seg" id="dk-fr" data-a="deck:fr">Französisch</button><button class="seg" id="dk-de" data-a="deck:de">Deutsch</button></div>
-  <button class="sndb" id="auto" data-a="auto" aria-pressed="true" title="Letzte Karte und Luschen beim Zugeben automatisch spielen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="10" height="15" rx="2"/><path class="wv" d="M16 8l3 4-3 4"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span>Autospiel an</span></button>
-  <button class="sndb" id="snd" data-a="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="wv" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span>Ton an</span></button>
-  </div>
+  <button class="optb" id="optb" data-a="opt" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 7h18M3 17h18"/></g><g fill="var(--bg)" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></g></svg>Optionen</button>
 </header>
 <main class="wrap">
   <section class="tbl" aria-label="Spieltisch">
@@ -196,17 +217,14 @@ details li{margin-bottom:6px}
   </section>
   <aside class="pad">
     <h2>Skatblock</h2>
-    <div class="lim"><label for="eing">Wenn alle passen</label><select id="eing"><option value="ramsch">Ramsch spielen</option><option value="neu">Neu geben</option></select></div>
-    <div class="lim"><label for="limit">Partie endet bei</label><select id="limit"><option value="300">300 Minuspunkten</option><option value="500">500 Minuspunkten</option><option value="1000">1000 Minuspunkten</option><option value="0">nie (offene Liste)</option></select></div>
     <div id="pban"></div>
     <div class="lst">
       <table><thead><tr><th>Nr</th><th>Spiel</th><th>Du</th><th>Gerda</th><th>Otto</th></tr></thead><tbody id="lb"></tbody><tfoot id="lf"></tfoot></table>
     </div>
-    <p class="note">Minusliste: Gewinnt der Alleinspieler, bekommen beide Gegenspieler den Spielwert als Minus. Verliert er, bekommt er selbst den doppelten Spielwert als Minus. Beim Ramsch bekommt, wer die meisten Augen hat, sie als Minus. Wer die Grenze erreicht, verliert die Partie; wer dann die wenigsten Minuspunkte hat, gewinnt.</p>
-    <button class="ghost" id="reset" data-a="reset">Liste löschen</button>
     <details>
       <summary>Kurzregeln</summary>
       <ul>
+        <li>Minusliste: Gewinnt der Alleinspieler, bekommen beide Gegenspieler den Spielwert als Minus. Verliert er, bekommt er selbst den doppelten Spielwert als Minus. Wer die Grenze erreicht, verliert die Partie; wer dann die wenigsten Minuspunkte hat, gewinnt.</li>
         <li id="r1"></li>
         <li id="r2"></li>
         <li id="r3"></li>
@@ -220,6 +238,24 @@ details li{margin-bottom:6px}
     </details>
   </aside>
 </main>
+<dialog id="opt" aria-labelledby="opth">
+  <div class="ob">
+    <div class="oh"><h2 id="opth">Optionen</h2><button class="ox" data-a="optx" aria-label="Optionen schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+    <h3>Kartenblatt</h3>
+    <div class="dks" role="group" aria-label="Kartenblatt">
+      <button class="dk" id="dk-fr" data-a="deck:fr"><span class="pv" id="pv-fr"></span><b>Französisch</b></button>
+      <button class="dk" id="dk-de" data-a="deck:de"><span class="pv" id="pv-de"></span><b>Deutsch</b></button>
+    </div>
+    <h3>Spielhilfen</h3>
+    <button class="sw" id="hlp" data-a="hlp" role="switch" aria-checked="true"><span><b>Reizhilfe</b><small>Zeigt beim Reizen, wie weit dein Blatt trägt</small></span><i aria-hidden="true"></i></button>
+    <button class="sw" id="auto" data-a="auto" role="switch" aria-checked="true"><span><b>Autospiel</b><small>Spielt die letzte Karte und Luschen beim Zugeben von selbst</small></span><i aria-hidden="true"></i></button>
+    <button class="sw" id="snd" data-a="snd" role="switch" aria-checked="true"><span><b>Ton</b><small>Geräusche beim Geben und Spielen der Karten</small></span><i aria-hidden="true"></i></button>
+    <h3>Partie</h3>
+    <div class="lim"><label for="limit">Partie endet bei</label><select id="limit"><option value="300">300 Minuspunkten</option><option value="500">500 Minuspunkten</option><option value="1000">1000 Minuspunkten</option><option value="0">nie (offene Liste)</option></select></div>
+    <div class="lim"><label for="eing">Wenn alle passen</label><select id="eing"><option value="ramsch">Ramsch spielen</option><option value="neu">Neu geben</option></select></div>
+    <div class="of"><button class="ghost" id="reset" data-a="reset">Skatblock löschen</button><button class="btn" data-a="optx">Fertig</button></div>
+  </div>
+</dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -229,13 +265,12 @@ const DECKS={
   de:{SN:{c:'Eichel',s:'Grün',h:'Rot',d:'Schellen'},RL:{J:'U',Q:'O',K:'K',A:'A'},LONG:{J:'Unter',Q:'Ober',K:'König',A:'Daus'},PL:'Unter'}};
 let deckId='fr',SN,RL,LONG,PL;
 try{if(localStorage.getItem('skat-blatt')==='de')deckId='de'}catch(e){}
+const namen=id=>{const D=DECKS[id];return{SN:D.SN,RL:{'7':'7','8':'8','9':'9',T:'10',...D.RL},LONG:{'7':'Sieben','8':'Acht','9':'Neun',T:'Zehn',...D.LONG}}};
 function setDeck(id){
-  deckId=id;const D=DECKS[id];SN=D.SN;PL=D.PL;
-  RL={'7':'7','8':'8','9':'9',T:'10',...D.RL};LONG={'7':'Sieben','8':'Acht','9':'Neun',T:'Zehn',...D.LONG};
+  deckId=id;PL=DECKS[id].PL;({SN,RL,LONG}=namen(id));
   document.documentElement.classList.toggle('de',id==='de');
 }
 setDeck(deckId);
-const sym=s=>deckId==='de'?'g'+s:s;
 const RK=['7','8','9','T','J','Q','K','A'];
 const PTS={A:11,T:10,K:4,Q:3,J:2};
 const NORM=['7','8','9','Q','K','T','A'],NULLO=['7','8','9','T','J','Q','K','A'];
@@ -258,6 +293,7 @@ const ANN=['','Schneider angesagt','Schwarz angesagt'];
 const gName=g=>g.t==='r'?'Ramsch':(g.t==='n'?(g.ouvert?'Null ouvert':'Null'):g.t==='g'?'Grand':SN[g.t])+(g.hand?' Hand':'')+(g.ann?', '+ANN[g.ann]:'');
 const preview=(cards,g)=>g.t==='n'?nullVal(g):BASE[g.t]*(spitzen(cards,g.t).n+1+(g.hand?1:0)+(g.ann>=1?2:0)+(g.ann>=2?2:0));
 const vb=(p,du,er)=>p===0?du:er;
+const stiche=n=>n===1?'1 Stich':`${n} Stiche`;
 
 /* ---------- KI: Blattbewertung ---------- */
 function strength(h,t){
@@ -292,6 +328,9 @@ function evalBid(h){
   if(nullPen(h)===0&&23>best.v)best={v:23,l:'Null'};
   return best;
 }
+/* Gewinnchance je Blattstärke, aus simulierten Spielen dieser KI geschätzt */
+const NULL_CHANCE=[.76,.38,.24,.14,.09,.05,.03];
+const chance=(t,m)=>t==='g'?1/(1+Math.exp(.15-.8*m)):1/(1+Math.exp(1.08-.68*m));
 function aiDeclare(p){
   const h=st.hands[p].concat(st.skat);let best=null;
   for(const t of [...SU,'g','n']){
@@ -305,8 +344,9 @@ function aiDeclare(p){
     const g={t,hand:false,ouvert:false};
     let val=preview(h,g);
     if(t==='n'&&st.bidVal>23&&bs>=0){g.ouvert=true;val=46}
-    const margin=t==='n'?bs:bs-(t==='g'?9.2:8);
-    const score=(val>=st.bidVal?100:0)+margin;
+    // Erwartungswert: gewonnen zählt der Spielwert, verloren das Doppelte als Minus, überreizt ist sicher verloren
+    const w=t==='n'?NULL_CHANCE[nullPen(h.filter(c=>!bd.includes(c)))]||.01:chance(t,bs-(t==='g'?9.2:8));
+    const score=val>=st.bidVal?val*(3*w-2):-2*(t==='n'?st.bidVal:BASE[t]*Math.ceil(st.bidVal/BASE[t]));
     if(!best||score>best.score)best={score,g,d:bd};
   }
   st.hands[p]=h.filter(c=>!best.d.includes(c));st.skat=best.d;st.game=best.g;
@@ -485,7 +525,7 @@ function finish(){
     win=dP>=61&&!missed;val=BASE[g.t]*m;
     calc=`${sp.mit?'mit':'ohne'} ${sp.n}, Spiel ${sp.n+1}${g.hand?', Hand':''}${sn?', Schneider':''}${a>=1?', Schneider angesagt':''}${sw?', Schwarz':''}${a>=2?', Schwarz angesagt':''}: ${m} × ${BASE[g.t]} = ${val}`;
     if(missed)calc+=`. ${a===2?'Schwarz':'Schneider'} angesagt, aber nicht erreicht`;
-    const tk=dT===1?'1 Stich':`${dT} Stiche`;
+    const tk=stiche(dT);
     aug=a===2&&dT<10?`Ein Stich ging an die Gegenspieler, Alleinspieler hatte ${tk}.`:`Augen: Alleinspieler ${dP}, Gegenspieler ${120-dP}${sw&&a<2?(dT?' (schwarz gespielt)':' (schwarz verloren)'):''}`;
   }
   if(val<st.bidVal){win=false;val=g.t==='n'?st.bidVal:BASE[g.t]*Math.ceil(st.bidVal/BASE[g.t]);calc+=`. Überreizt, gereizt war ${st.bidVal}: zählt ${val}`}
@@ -511,6 +551,9 @@ function act(a){
   else if(a==='last')st.showLast=!st.showLast;
   else if(a.startsWith('ann:')&&st.phase==='hand')st.ann=+a.slice(4);
   else if(a.startsWith('deck:')){setDeck(a.slice(5));try{localStorage.setItem('skat-blatt',deckId)}catch(e){}}
+  else if(a==='opt'){if(!$('opt').open)$('opt').showModal()}
+  else if(a==='optx')$('opt').close();
+  else if(a==='hlp'){hilfeOn=!hilfeOn;try{localStorage.setItem('skat-hilfe',hilfeOn?'an':'aus')}catch(e){}}
   else if(a==='auto'){autoOn=!autoOn;try{localStorage.setItem('skat-auto',autoOn?'an':'aus')}catch(e){}}
   else if(a==='snd'){soundOn=!soundOn;try{localStorage.setItem('skat-ton',soundOn?'an':'aus')}catch(e){}if(soundOn)sfx('card')}
   else if(a==='reset'){if(st.confirm){st.list=[];st.tot=[0,0,0];st.pw=[0,0,0];st.partie=null;st.confirm=false}else st.confirm=true}
@@ -524,8 +567,8 @@ function handCard(c){
   st.confirm=false;render();
 }
 /* Karte für dich automatisch spielen: die letzte Karte immer, beim Zugeben nur Luschen (7, 8, 9), die den Stich nicht holen können */
-let autoOn=true;
-try{autoOn=localStorage.getItem('skat-auto')!=='aus'}catch(e){}
+let autoOn=true,hilfeOn=true;
+try{autoOn=localStorage.getItem('skat-auto')!=='aus';hilfeOn=localStorage.getItem('skat-hilfe')!=='aus'}catch(e){}
 function autoCard(){
   if(!autoOn||st.phase!=='play'||st.turn!==0||st.trick.length>=3)return null;
   const h=st.hands[0],g=st.game;
@@ -584,8 +627,13 @@ function sfx(k){
 const FACES={
 1:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#e7b84a"/><path d="M10 64c2-10 11-14 22-14s20 4 22 14z" fill="#7a2e3b"/><circle cx="32" cy="13" r="8" fill="#c9c3bb"/><path d="M15 42c0-15 8-25 17-25s17 10 17 25z" fill="#c9c3bb"/><ellipse cx="32" cy="36" rx="13" ry="15" fill="#f1c6a0"/><path d="M19 30c5-9 21-9 26 0-7-4-19-4-26 0z" fill="#aaa39a"/><g fill="none" stroke="#3a2a20" stroke-width="2" stroke-linecap="round"><circle cx="26.5" cy="35" r="4"/><circle cx="37.5" cy="35" r="4"/><path d="M30.5 35h3M27.5 44q4.5 3.5 9 0"/></g><circle cx="22" cy="41" r="2.4" fill="#f09a8c" opacity=".6"/><circle cx="42" cy="41" r="2.4" fill="#f09a8c" opacity=".6"/></svg>`,
 2:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#7fb6d9"/><path d="M10 64c2-10 11-14 22-14s20 4 22 14z" fill="#3c5a3a"/><ellipse cx="32" cy="37" rx="13" ry="15" fill="#e9b892"/><path d="M17 28c1-9 8-14 15-14s15 4 17 14z" fill="#454a54"/><path d="M14 28h37l-3 3.5H17z" fill="#2a2d33"/><circle cx="27" cy="36" r="1.9" fill="#2a1d16"/><circle cx="37" cy="36" r="1.9" fill="#2a1d16"/><path d="M23.5 44c3-3.5 6-3.5 8.5-1.2 2.5-2.3 5.5-2.3 8.5 1.2-3 2-5.5 1.2-8.5 0-3 1.2-5.5 2-8.5 0z" fill="#8a5a36"/><path d="M30 39.5q2 2.5 4 0" fill="none" stroke="#c98d68" stroke-width="1.6"/></svg>`};
-function card(c,tag='div',cls='',attr=''){
-  const f='JQK'.includes(c[1]),pip=`<svg aria-hidden="true"><use href="#${sym(c[0])}"/></svg>`;
+function card(c,tag='div',cls='',attr='',blatt=deckId){
+  const {SN,RL,LONG}=namen(blatt);
+  if(blatt==='de'){
+    const ix=`${RL[c[1]]}<i class="zz z-${c[0]}"></i>`;
+    return `<${tag} class="card dt s-${c[0]} ${cls}" style="--bx:${RK.indexOf(c[1])};--by:${SU.indexOf(c[0])}" data-c="${c}" aria-label="${SN[c[0]]} ${LONG[c[1]]}" ${attr}><span class="ix">${ix}</span><span class="ix b">${ix}</span></${tag}>`;
+  }
+  const f='JQK'.includes(c[1]),pip=`<svg aria-hidden="true"><use href="#${c[0]}"/></svg>`;
   return `<${tag} class="card s-${c[0]}${f?' fc':''}${c[1]==='A'?' ace':''} ${cls}" data-c="${c}" aria-label="${SN[c[0]]} ${LONG[c[1]]}" ${attr}><span class="ix">${RL[c[1]]}${pip}</span><span class="mid">${f?RL[c[1]]:pip}</span><span class="ix b">${RL[c[1]]}${pip}</span></${tag}>`;
 }
 function active(){
@@ -599,7 +647,7 @@ function oppHTML(p){
   const dc=st.decl===p,open=inPlay()&&st.game.ouvert&&dc;
   const cards=open?`<div class="open">${sorted(st.hands[p],st.game).map(c=>card(c,'div','mini')).join('')}</div>`
     :`<div class="backs">${st.hands[p].map(()=>'<i class="back"></i>').join('')}</div>`;
-  return `<div class="face${active()===p?' on':''}">${FACES[p]}</div><b>${NAMES[p]}</b><small>${posOf(p)}</small>${dc?'<span class="badge">Alleinspieler</span>':''}${st.say[p]?`<span class="bub">${st.say[p]}</span>`:''}${cards}${inPlay()?`<small>${st.won[p].length/3} Stiche</small>`:''}`;
+  return `<div class="face${active()===p?' on':''}">${FACES[p]}</div><b>${NAMES[p]}</b><small>${posOf(p)}</small>${dc?'<span class="badge">Alleinspieler</span>':''}${st.say[p]?`<span class="bub">${st.say[p]}</span>`:''}${cards}${inPlay()?`<small>${stiche(st.won[p].length/3)}</small>`:''}`;
 }
 function ctrHTML(){
   const d=st.decl,ph=st.phase;let chip='',body='';
@@ -627,15 +675,15 @@ function gameBtns(){
   const seg=h?`<div class="ann"><span>Ansage für Farbe und Grand:</span>${['Keine','Schneider','Schwarz'].map((t,i)=>`<button class="seg" data-a="ann:${i}" aria-pressed="${an===i}">${t}</button>`).join('')}</div>`:'';
   return seg+`<div class="gbs">${['d','h','s','c','g','n','no'].map(k=>{
     const g={t:k==='no'?'n':k,hand:h,ouvert:k==='no',ann:k.startsWith('n')?0:an},v=preview(st.hands[0],g),low=v<st.bidVal;
-    const ic=SU.includes(k)?`<svg class="s-${k}" aria-hidden="true"><use href="#${sym(k)}"/></svg>`:`<span class="gi">${k==='g'?'G':'0'}</span>`;
+    const ic=SU.includes(k)?(deckId==='de'?`<i class="zz z-${k}"></i>`:`<svg class="s-${k}" aria-hidden="true"><use href="#${k}"/></svg>`):`<span class="gi">${k==='g'?'G':'0'}</span>`;
     return `<button class="gb${low?' low':''}" data-a="g:${k}"${dis?' disabled':''}${low?' title="Wert unter dem Gebot"':''}>${ic}<span>${gName({...g,hand:false,ann:0})}</span><em>${v}</em></button>`}).join('')}</div>`;
 }
 function barHTML(){
   const ph=st.phase,b=st.bid,d=st.decl;
   const msg=t=>`<p class="msg">${t}</p>`,btn=(a,t,alt)=>`<button class="btn${alt?' alt':''}" data-a="${a}">${t}</button>`;
   if(ph==='bid'){
-    const a=bidActor(),e=evalBid(st.hands[0]);
-    const hint=`<p class="hint">Reizhilfe: ${e.v?`${e.l}, bis ${e.v}`:'eher passen'}</p>`;
+    const a=bidActor(),e=hilfeOn?evalBid(st.hands[0]):null;
+    const hint=hilfeOn?`<p class="hint">Reizhilfe: ${e.v?`${e.l}, bis ${e.v}`:'eher passen'}</p>`:'';
     if(a!==0)return msg(`${NAMES[a]} ist beim Reizen dran …`)+hint;
     if(b.stage===3)return msg('Beide anderen haben gepasst. Spielst du für 18?')+hint+btn('ja','Ich spiele')+btn('pass','Einpassen',1);
     if(b.turn==='say')return msg(b.val?`Gebot steht bei ${b.val}. Du sagst ${NAMES[b.hear]}.`:`Du sagst ${NAMES[b.hear]}.`)+hint+btn('bid',`${nextBid(b.val)} sagen`)+btn('pass','Passe',1);
@@ -657,7 +705,7 @@ let shownRows=-1;
 function render(){
   $('w').innerHTML=oppHTML(1);$('e').innerHTML=oppHTML(2);
   $('ctr').innerHTML=ctrHTML();$('bar').innerHTML=barHTML();
-  $('me').innerHTML=`<b>Du</b><small>${posOf(0)}</small>${st.decl===0?'<span class="badge">Alleinspieler</span>':''}${st.say[0]&&st.phase!=='play'?`<span class="bub">${st.say[0]}</span>`:''}${inPlay()?`<small>${st.won[0].length/3} Stiche</small>`:''}${active()===0?'<span class="badge">Du bist dran</span>':''}`;
+  $('me').innerHTML=`<b>Du</b><small>${posOf(0)}</small>${st.decl===0?'<span class="badge">Alleinspieler</span>':''}${st.say[0]&&st.phase!=='play'?`<span class="bub">${st.say[0]}</span>`:''}${inPlay()?`<small>${stiche(st.won[0].length/3)}</small>`:''}${active()===0?'<span class="badge">Du bist dran</span>':''}`;
   const myTurn=st.phase==='play'&&st.turn===0&&st.trick.length<3,L=myTurn?legal(st.hands[0],st.trick,st.game):[];
   $('hand').innerHTML=sorted(st.hands[0],inPlay()?st.game:null).map(c=>{
     const ok=st.phase==='druecken'||(myTurn&&L.includes(c));
@@ -673,7 +721,7 @@ function render(){
     const lst=document.querySelector('.lst'),calm=shownRows<0||matchMedia('(prefers-reduced-motion: reduce)').matches;
     shownRows=st.list.length;lst.scrollTo({top:lst.scrollHeight,behavior:calm?'auto':'smooth'});
   }
-  const rb=$('reset');rb.textContent=st.confirm?'Wirklich löschen?':'Liste löschen';rb.classList.toggle('warn',!!st.confirm);
+  const rb=$('reset');rb.textContent=st.confirm?'Wirklich löschen?':'Skatblock löschen';rb.classList.toggle('warn',!!st.confirm);
   st.anim=null;
   for(const id of ['fr','de'])$('dk-'+id).setAttribute('aria-pressed',deckId===id);
   const N=SN,J=LONG.J;
@@ -682,8 +730,7 @@ function render(){
   $('r3').textContent=`Grundwerte: ${N.d} 9, ${N.h} 10, ${N.s} 11, ${N.c} 12, Grand 24. Null 23, Null Hand 35, Null ouvert 46, Null ouvert Hand 59.`;
   $('r5').textContent=`Ramsch: Haben alle gepasst, spielt jeder für sich, Trumpf sind nur die ${PL}. Den Skat bekommt, wer den letzten Stich macht. Wer die meisten Augen hat, bekommt sie als Minus (bei Gleichstand alle). Jungfrau: Macht jemand keinen Stich, zählt das Minus doppelt. Durchmarsch: Wer alle Stiche macht, gibt den anderen je 120 Minus.`;
   $('r4').textContent=`Null: kein Trumpf, Reihenfolge ${RL.A}, K, ${RL.Q}, ${RL.J}, 10, 9, 8, 7. Der Alleinspieler darf keinen Stich machen.`;
-  const ab=$('auto');ab.setAttribute('aria-pressed',autoOn);ab.lastElementChild.textContent=autoOn?'Autospiel an':'Autospiel aus';
-  const sb=$('snd');sb.setAttribute('aria-pressed',soundOn);sb.lastElementChild.textContent=soundOn?'Ton an':'Ton aus';
+  for(const [id,on] of [['hlp',hilfeOn],['auto',autoOn],['snd',soundOn]])$(id).setAttribute('aria-checked',on);
   try{localStorage.setItem('skatrunde',JSON.stringify(st))}catch(e){}
   pump();
 }
@@ -692,6 +739,9 @@ function fitHand(){
   const W=el.clientWidth,cw=el.firstElementChild.offsetWidth,step=n>1?Math.min(cw+6,(W-cw)/(n-1)):0;
   el.style.setProperty('--ov',(step-cw)+'px');
 }
+for(const id of ['fr','de'])$('pv-'+id).innerHTML=['cJ','hA','sK'].map(c=>card(c,'span','','',id)).join('');
+$('opt').addEventListener('click',e=>{if(e.target===$('opt'))$('opt').close()});
+$('opt').addEventListener('close',()=>{if(st.confirm){st.confirm=false;render()}});
 const roHand=new ResizeObserver(fitHand);roHand.observe($('hand'));
 $('eing').addEventListener('change',e=>{st.eing=e.target.value;render()});
 $('limit').addEventListener('change',e=>{st.limit=+e.target.value;checkPartie();render()});
