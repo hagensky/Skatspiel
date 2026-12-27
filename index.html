@@ -342,8 +342,9 @@ function evalBid(h){
   let best={v:0,l:''};
   for(const t of [...SU,'g']){
     if(strength(h,t)>=(t==='g'?9.2:8)){
+      // Ohne Buben höchstens zwei Spitzen rechnen: Im Skat kann noch einer liegen, der das Spiel billiger macht
       const sp=spitzen(h,t),n=sp.mit?sp.n:Math.min(sp.n,2),v=BASE[t]*(n+1);
-      if(v>best.v)best={v,l:`${t==='g'?'Grand':SN[t]} ${sp.mit?'mit':'ohne'} ${n}`};
+      if(v>best.v)best={v,l:`${t==='g'?'Grand':SN[t]} ${sp.mit?'mit':'ohne'} ${sp.n}`,vor:n<sp.n};
     }
   }
   if(nullPen(h)===0&&23>best.v)best={v:23,l:'Null'};
@@ -706,7 +707,7 @@ function barHTML(){
   const msg=t=>`<p class="msg">${t}</p>`,btn=(a,t,alt)=>`<button class="btn${alt?' alt':''}" data-a="${a}">${t}</button>`;
   if(ph==='bid'){
     const a=bidActor(),e=hilfeOn?evalBid(st.hands[0]):null;
-    const hint=hilfeOn?`<p class="hint">Reizhilfe: ${e.v?`${e.l}, bis ${e.v}`:'eher passen'}</p>`:'';
+    const hint=hilfeOn?`<p class="hint">Reizhilfe: ${e.v?`${e.l}, ${e.vor?'vorsichtig ':''}bis ${e.v}`:'eher passen'}</p>`:'';
     if(a!==0)return msg(`${NAMES[a]} ist beim Reizen dran …`)+hint;
     if(b.stage===3)return msg('Beide anderen haben gepasst. Spielst du für 18?')+hint+btn('ja','Ich spiele')+btn('pass','Einpassen',1);
     if(b.turn==='say')return msg(b.val?`Gebot steht bei ${b.val}. Du sagst ${NAMES[b.hear]}.`:`Du sagst ${NAMES[b.hear]}.`)+hint+btn('bid',`${nextBid(b.val)} sagen`)+btn('pass','Passe',1);
